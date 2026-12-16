@@ -391,30 +391,24 @@ def main():
 
     # ------------------------------------------------------------------ sources
     by_name_id = {v["gameId"]: k for k, v in catalogue.items()}
-    sources = {}
+    levels = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+    dungeons, top = {}, {}
     for iid_s, rec in sources_raw.items():
         iid = int(iid_s)
         if iid not in by_name_id:
             continue
-        lst = []
-        seen = set()
         for s in rec["sources"]:
-            if s["source"] == "dungeon" and s.get("chance"):
-                key = ("d", s["where"])
-                if key in seen:
-                    continue
-                seen.add(key)
-                lst.append({"type": "dungeon", "where": s["where"], "stamina": s.get("stamina", 0),
-                            "chance": s["chance"], "count": s["count"]})
-            elif s["source"] == "shop" and s.get("cost"):
-                key = ("s", s["where"], s["cost"])
-                if key in seen:
-                    continue
-                seen.add(key)
-                lst.append({"type": "shop", "where": s["where"], "cost": s["cost"], "count": s["count"]})
-        if lst:
-            sources[by_name_id[iid]] = lst
-    dump(f"{out}/sources.json", sources)
+            if s["source"] != "dungeon" or not s.get("chance"):
+                continue
+            m = re.match(r"^(.*?)(?::?\s+([IVX]+))?$", s["where"])
+            name, level = m[1], levels.index(m[2] or "")
+            if level > top.get(name, -1):  # keep only the highest level
+                top[name] = level
+                dungeons[name] = {"stamina": s.get("stamina", 0), "drops": {}}
+            if level == top[name]:
+                avg = round(s["chance"] * s["count"], 2)
+                dungeons[name]["drops"][by_name_id[iid]] = int(avg) if avg == int(avg) else avg
+    dump(f"{out}/dungeons.json", dungeons)
 
     # ------------------------------------------------------------------ report
     print(f"characters written : {len(char_index)} (skipped placeholder ids: {skipped})")

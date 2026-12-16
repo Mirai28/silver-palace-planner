@@ -30,9 +30,9 @@ function fetchReader(base = "data") {
  * modules take as an argument.
  */
 async function loadData(readJson) {
-  const [materials, sources, sections, progression, charRules, motiveRules, charIndex, motiveIndex] = await Promise.all([
+  const [materials, dungeons, sections, progression, charRules, motiveRules, charIndex, motiveIndex] = await Promise.all([
     readJson("materials"),
-    readJson("sources"),
+    readJson("dungeons"),
     readJson("sections"),
     readJson("rules/progression"),
     readJson("rules/character-costs"),
@@ -46,11 +46,11 @@ async function loadData(readJson) {
     Promise.all(motiveIndex.map((id) => readJson(`motives/${id}`))),
   ]);
 
-  return buildData({ materials, sources, sections, progression, charRules, motiveRules, characterList, motiveList });
+  return buildData({ materials, dungeons, sections, progression, charRules, motiveRules, characterList, motiveList });
 }
 
 /** Pure: assemble lookups from already-parsed JSON. Exported for tests. */
-function buildData({ materials, sources, sections, progression, charRules, motiveRules, characterList, motiveList }) {
+function buildData({ materials, dungeons, sections, progression, charRules, motiveRules, characterList, motiveList }) {
   const items = materials.items;
   const groups = materials.groups;
 
@@ -60,6 +60,12 @@ function buildData({ materials, sources, sections, progression, charRules, motiv
     g.tiers.forEach((slug, tier) => {
       itemGroup[slug] = { group: gid, tier };
     });
+  }
+
+  /** item slug -> dungeons that drop it (count = average per run) */
+  const sources = {};
+  for (const [where, { stamina, drops }] of Object.entries(dungeons)) {
+    for (const [slug, count] of Object.entries(drops)) (sources[slug] ||= []).push({ where, stamina, count });
   }
 
   return {

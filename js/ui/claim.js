@@ -1,6 +1,7 @@
 /** "Claim" modal: log a dungeon run. Pre-fills the average drops per run; edit them to match what you really got. */
 
   /** Every item that lists `where` as a dungeon source, with its average drop per run. */
+import { compareItems } from "../core/data.js";
 import { update } from "../core/state.js";
 import { ctx, IMG, img } from "./components.js";
 import { esc, fmt, openModal, toast } from "./dom.js";
@@ -9,10 +10,16 @@ function dungeonRewards(where, data) {
   const out = [];
   for (const [slug, list] of Object.entries(data.sources)) {
     const item = data.items[slug];
-    const src = item && list.find((s) => s.type === "dungeon" && s.where === where);
-    if (src) out.push({ slug, item, base: Math.round(src.chance * src.count) });
+    const src = item && list.find((s) => s.where === where);
+    if (src) out.push({ slug, item, base: Math.round(src.count) });
   }
-  return out.sort((a, b) => a.item.rarity - b.item.rarity || a.item.name.localeCompare(b.item.name));
+  // Same order as the Inventory tab: sections in sections.json order, then compareItems inside each section.
+  const sectionOf = (r) => data.sections.findIndex((sec) => sec.kinds.includes(r.item.kind));
+  const cmp = data.sections.map((sec) => compareItems(sec, data));
+  return out.sort((a, b) => {
+    const sa = sectionOf(a);
+    return sa - sectionOf(b) || cmp[sa](a.slug, b.slug);
+  });
 }
 
 function openClaimModal(where) {
@@ -35,7 +42,6 @@ function openClaimModal(where) {
     .join("");
 
   const { close, root } = openModal(`
-  <div class="modal-title">Claim · ${esc(where)}</div>
   <label class="claim-mult">Claim <select class="level-select" data-mult><option value="1">×1</option><option value="2">×2</option></select></label>
   <div class="mat-card-grid claim-grid">${cards}</div>
   <div class="modal-actions">

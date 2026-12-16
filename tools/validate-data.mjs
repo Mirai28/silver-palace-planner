@@ -63,7 +63,13 @@ const sectionKinds = new Set(data.sections.flatMap((s) => s.kinds));
 for (const [slug, it] of Object.entries(data.items)) {
   if (!sectionKinds.has(it.kind)) err(`item "${slug}" has kind "${it.kind}" which no section in sections.json shows`);
 }
-for (const slug of Object.keys(data.sources)) if (!data.items[slug]) err(`sources.json mentions unknown item "${slug}"`);
+for (const [slug, list] of Object.entries(data.sources)) {
+  if (!data.items[slug]) err(`dungeons.json mentions unknown item "${slug}"`);
+  for (const s of list) {
+    if (!(s.stamina >= 0)) err(`dungeons.json "${s.where}": bad stamina`);
+    if (!(s.count > 0)) err(`dungeons.json "${s.where}": bad drop count for "${slug}"`);
+  }
+}
 if (!data.items[data.progression.currency]) err("progression.json currency is not a known item");
 for (const e of [...data.progression.characterExpItems, ...data.progression.motiveExpItems]) {
   if (!data.items[e.item]) err(`progression.json exp item "${e.item}" is not in materials.json`);

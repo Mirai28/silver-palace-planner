@@ -125,18 +125,6 @@
       "stamina": 0,
       "chance": 1.0,
       "count": 5
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x1200",
-      "count": 1
     }
   ],
   "gold-bookmark-of-simulation": [
@@ -265,18 +253,6 @@
       "stamina": 0,
       "chance": 1.0,
       "count": 5
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x1200",
-      "count": 1
     }
   ],
   "the-science-of-all-things-volume-i": [
@@ -293,18 +269,6 @@
       "stamina": 30,
       "chance": 1.0,
       "count": 5
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x10",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x850",
-      "count": 1
     }
   ],
   "the-science-of-all-things-volume-ii": [
@@ -370,18 +334,6 @@
       "stamina": 60,
       "chance": 1.0,
       "count": 2
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x25",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x600",
-      "count": 1
     }
   ],
   "ounce": [
@@ -695,6 +647,13 @@
     },
     {
       "type": "dungeon",
+      "where": "Experimentum Albi V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
       "where": "Experimentum Ferruginis I",
       "stamina": 30,
       "chance": 1.0,
@@ -799,16 +758,214 @@
       "count": 12500
     },
     {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x10",
+      "type": "dungeon",
+      "where": "Guardian's Resilience I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Guardian's Resilience II",
+      "stamina": 30,
+      "chance": 1.0,
       "count": 2000
     },
     {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x200",
-      "count": 10000
+      "type": "dungeon",
+      "where": "Guardian's Resilience III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Guardian's Resilience IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Guardian's Resilience V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
+      "where": "Hero's Path I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Hero's Path II",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 2000
+    },
+    {
+      "type": "dungeon",
+      "where": "Hero's Path III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Hero's Path IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Hero's Path V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
+      "where": "Outlaw's Determination I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Outlaw's Determination II",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 2000
+    },
+    {
+      "type": "dungeon",
+      "where": "Outlaw's Determination III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Outlaw's Determination IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Outlaw's Determination V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
+      "where": "Saviour's Aid I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Saviour's Aid II",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 2000
+    },
+    {
+      "type": "dungeon",
+      "where": "Saviour's Aid III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Saviour's Aid IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Saviour's Aid V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
+      "where": "Victim's Decree I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Victim's Decree II",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 2000
+    },
+    {
+      "type": "dungeon",
+      "where": "Victim's Decree III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Victim's Decree IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Victim's Decree V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
+    },
+    {
+      "type": "dungeon",
+      "where": "Witness's Verdict I",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 1000
+    },
+    {
+      "type": "dungeon",
+      "where": "Witness's Verdict II",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 2000
+    },
+    {
+      "type": "dungeon",
+      "where": "Witness's Verdict III",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 3000
+    },
+    {
+      "type": "dungeon",
+      "where": "Witness's Verdict IV",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 4000
+    },
+    {
+      "type": "dungeon",
+      "where": "Witness's Verdict V",
+      "stamina": 30,
+      "chance": 1.0,
+      "count": 5000
     }
   ],
   "the-science-of-all-things-volume-iv": [
@@ -832,12 +989,6 @@
       "stamina": 30,
       "chance": 1.0,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x110",
-      "count": 20
     }
   ],
   "paper-bookmark-of-conspiracy": [
@@ -854,18 +1005,6 @@
       "stamina": 30,
       "chance": 1.0,
       "count": 5
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x10",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x700",
-      "count": 1
     }
   ],
   "steel-bookmark-of-deceit": [
@@ -931,18 +1070,6 @@
       "stamina": 60,
       "chance": 1.0,
       "count": 2
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x25",
-      "count": 20
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x600",
-      "count": 1
     }
   ],
   "crystal-bookmark-of-provenance": [
@@ -966,12 +1093,6 @@
       "stamina": 30,
       "chance": 1.0,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x110",
-      "count": 20
     }
   ],
   "heros-instinct": [
@@ -1039,12 +1160,6 @@
       "stamina": 30,
       "chance": 0.8,
       "count": 4
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19900",
-      "cost": "Reactor Crystal x50",
-      "count": 10
     }
   ],
   "heros-gauntlet": [
@@ -1144,12 +1259,6 @@
       "stamina": 30,
       "chance": 0.8,
       "count": 4
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19900",
-      "cost": "Reactor Crystal x50",
-      "count": 10
     }
   ],
   "guardians-gauntlet": [
@@ -1546,12 +1655,6 @@
       "stamina": 30,
       "chance": 0.8,
       "count": 4
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19900",
-      "cost": "Reactor Crystal x50",
-      "count": 10
     }
   ],
   "witnesss-gauntlet": [
@@ -1621,18 +1724,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-condensate-concentrate": [
@@ -1670,18 +1761,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-conductive-concentrate": [
@@ -1719,18 +1798,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-darkmatter-concentrate": [
@@ -1768,18 +1835,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-decay-concentrate": [
@@ -1817,18 +1872,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-essence-concentrate": [
@@ -1866,18 +1909,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "rectified-ferrugo-concentrate": [
@@ -1915,18 +1946,6 @@
       "stamina": 30,
       "chance": 0.9,
       "count": 3
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19702",
-      "cost": "Mind Grain x50",
-      "count": 10
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x3000",
-      "count": 1
     }
   ],
   "everburning-chainsword": [
@@ -1964,12 +1983,6 @@
       "stamina": 60,
       "chance": 0.3,
       "count": 5
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19900",
-      "cost": "Reactor Crystal x100",
-      "count": 1
     }
   ],
   "embryo-in-a-bottle": [
@@ -2015,262 +2028,6 @@
       "where": "Practice Drill",
       "stamina": 0,
       "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x25000",
-      "count": 1
-    }
-  ],
-  "golden-bough-mistletoe": [
-    {
-      "type": "shop",
-      "where": "shop group 9999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "crude-metal-blooded-claw": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "recyclable-whitesand": [
-    {
-      "type": "shop",
-      "where": "shop group 9999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "ephemeral-electrified-core": [
-    {
-      "type": "shop",
-      "where": "shop group 9999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "intern-maid-name-tag": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "broken-signal-receiver": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "old-chains": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "filtered-high-temp-concentrate": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1100",
-      "count": 1
-    }
-  ],
-  "can-conch": [
-    {
-      "type": "shop",
-      "where": "shop group 19999",
-      "cost": "Ounce x1000",
-      "count": 1
-    },
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "twin-argent-strands": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x100000",
-      "count": 1
-    }
-  ],
-  "intact-metal-blooded-claw": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x120",
-      "count": 1
-    }
-  ],
-  "official-maid-name-tag": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x120",
-      "count": 1
-    }
-  ],
-  "intact-signal-receiver": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x120",
-      "count": 1
-    }
-  ],
-  "rare-metal-blooded-claw": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x360",
-      "count": 1
-    }
-  ],
-  "advanced-maid-name-tag": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x360",
-      "count": 1
-    }
-  ],
-  "special-signal-receiver": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x360",
-      "count": 1
-    }
-  ],
-  "gold-key-of-enlightenment": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x100000",
-      "count": 1
-    }
-  ],
-  "bronze-key-of-acquaintance": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x10000",
-      "count": 1
-    }
-  ],
-  "mass-produced-chains": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x120",
-      "count": 1
-    }
-  ],
-  "newly-forged-chains": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x360",
-      "count": 1
-    }
-  ],
-  "damaged-power-core": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x40",
-      "count": 1
-    }
-  ],
-  "short-circuited-power-core": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x120",
-      "count": 1
-    }
-  ],
-  "complete-power-core": [
-    {
-      "type": "shop",
-      "where": "shop group 30201",
-      "cost": "Antique Coin x360",
       "count": 1
     }
   ]

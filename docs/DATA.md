@@ -8,7 +8,7 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 |---|---|
 | `materials.json` | `items` (slug → name, kind, rarity, gameId, group) and `groups` (ordered tiers that craft up at `craftRatio`:1) |
 | `sections.json` | Order/titles of the material sections in the UI; which `kind`s go in each |
-| `sources.json` | Where items drop (dungeon chance × count, stamina) or are sold. Used for farm estimates only |
+| `dungeons.json` | One entry per dungeon: `stamina` and `drops` (item slug → average per run). Used for farm estimates and Claim |
 | `rules/progression.json` | Level cap, ascension levels, exp curves per rarity, exp items |
 | `rules/character-costs.json` | Cost templates by rarity: ascension, active/passive skill steps, stat nodes (one cost list per node) |
 | `rules/motive-costs.json` | Ascension template by rarity (last step = key item) |
@@ -54,6 +54,6 @@ Confirmed in game (covered by tests in `tests/planner.test.mjs`):
 - Every motive's last ascension (Lv 80) costs its rarity's key: Bronze for 3★, Silver for 4★, Gold for 5★. The exceptions are the 4★ motives Resurrection and Burned to Cinders, which have no key step and carry a `costs.ascension` override.
 
 Still to verify in game:
-- Drop rates and stamina in `sources.json` come from datamined tables, so farm estimates are approximate.
+- Drop amounts and stamina in `dungeons.json` come from datamined tables, so farm estimates are approximate.
 
 Left out on purpose: constellations and trait items are not part of the planner.

@@ -19,10 +19,9 @@ function openItemDetails(slug) {
   const sources = sourcesFor(slug, data);
   const sourceRows = sources
     .slice(0, 12)
-    .map((s) =>
-      s.type === "dungeon"
-        ? `<tr><td>${esc(s.where)} <span class="muted">· ${STAMINA_ICON} ${fmt(s.stamina)}</span></td><td>${Math.round(s.chance * 100)}% × ${fmt(s.count)}</td></tr>`
-        : `<tr><td>Shop <span class="muted">· ${esc(s.cost)}</span></td><td>× ${fmt(s.count)}</td></tr>`,
+    .map(
+      (s) =>
+        `<tr><td>${esc(s.where)} <span class="muted">· ${STAMINA_ICON} ${fmt(s.stamina)}</span></td><td>~${fmt(s.count)}</td></tr>`,
     )
     .join("");
 

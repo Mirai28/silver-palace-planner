@@ -1,0 +1,173 @@
+{
+  "Stairway to Truth": {
+    "stamina": 0,
+    "drops": {
+      "the-science-of-all-things-volume-iii": 1,
+      "gold-bookmark-of-simulation": 1
+    }
+  },
+  "Combat Training": {
+    "stamina": 30,
+    "drops": {
+      "the-science-of-all-things-volume-iii": 2,
+      "the-science-of-all-things-volume-ii": 4,
+      "ounce": 5000,
+      "the-science-of-all-things-volume-iv": 3
+    }
+  },
+  "Farewells and Cinders": {
+    "stamina": 60,
+    "drops": {
+      "the-science-of-all-things-volume-iii": 1,
+      "gold-bookmark-of-simulation": 1,
+      "ounce": 12500,
+      "everburning-chainsword": 1.5
+    }
+  },
+  "The Eternal and the Ephemeral": {
+    "stamina": 60,
+    "drops": {
+      "the-science-of-all-things-volume-iii": 1,
+      "gold-bookmark-of-simulation": 1,
+      "ounce": 12500,
+      "embryo-in-a-bottle": 1.5
+    }
+  },
+  "Mental Breakthrough": {
+    "stamina": 0,
+    "drops": {
+      "the-science-of-all-things-volume-iii": 5,
+      "gold-bookmark-of-simulation": 5
+    }
+  },
+  "Motive Analysis": {
+    "stamina": 30,
+    "drops": {
+      "gold-bookmark-of-simulation": 2,
+      "ounce": 5000,
+      "steel-bookmark-of-deceit": 4,
+      "crystal-bookmark-of-provenance": 3
+    }
+  },
+  "Funds Gathering": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 100000
+    }
+  },
+  "Experimentum Ignis": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-high-temp-concentrate": 2.7
+    }
+  },
+  "Experimentum Glaciei": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-condensate-concentrate": 2.7
+    }
+  },
+  "Experimentum Fulminis": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-conductive-concentrate": 2.7
+    }
+  },
+  "Experimentum Gravitatis": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-darkmatter-concentrate": 2.7
+    }
+  },
+  "Experimentum Radiationis": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-decay-concentrate": 2.7
+    }
+  },
+  "Experimentum Albi": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-essence-concentrate": 2.7
+    }
+  },
+  "Experimentum Ferruginis": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "rectified-ferrugo-concentrate": 2.7
+    }
+  },
+  "Guardian's Resilience": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "guardians-instinct": 2.5,
+      "guardians-insight": 3.2,
+      "guardians-gauntlet": 2,
+      "guardians-legacy": 1
+    }
+  },
+  "Hero's Path": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "heros-instinct": 2.5,
+      "heros-insight": 3.2,
+      "heros-gauntlet": 2,
+      "heros-legacy": 1
+    }
+  },
+  "Outlaw's Determination": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "outlaws-instinct": 2.5,
+      "outlaws-insight": 3.2,
+      "outlaws-gauntlet": 2,
+      "outlaws-legacy": 1
+    }
+  },
+  "Saviour's Aid": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "saviours-instinct": 2.5,
+      "saviours-insight": 3.2,
+      "saviours-gauntlet": 2,
+      "saviours-legacy": 1
+    }
+  },
+  "Victim's Decree": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "victims-instinct": 2.5,
+      "victims-insight": 3.2,
+      "victims-gauntlet": 2,
+      "victims-legacy": 1
+    }
+  },
+  "Witness's Verdict": {
+    "stamina": 30,
+    "drops": {
+      "ounce": 5000,
+      "witnesss-instinct": 2.5,
+      "witnesss-insight": 3.2,
+      "witnesss-gauntlet": 2,
+      "witnesss-legacy": 1
+    }
+  },
+  "Practice Drill": {
+    "stamina": 0,
+    "drops": {
+      "silver-key-of-perception": 1
+    }
+  }
+}

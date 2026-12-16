@@ -1,8 +1,8 @@
 /**
  * Rough "where do I get this and how long will it take" estimates.
  *
- * Uses data/sources.json (per-item list of dungeon drops and shop offers).
- * Expected drops per run = chance x count. This is only as good as the
+ * Uses data/dungeons.json (drops listed per dungeon).
+ * Each drop value is the average per run. This is only as good as the
  * source data - drop odds are not verified in game - so the UI labels these
  * numbers as approximate.
  */
@@ -25,9 +25,9 @@ function bestFarm(slugs, deficit, data) {
   const byDungeon = new Map(); // where -> { stamina, yield }
   for (const slug of slugs) {
     for (const src of data.sources[slug] || []) {
-      if (src.type !== "dungeon" || !(src.stamina > 0)) continue;
+      if (!(src.stamina > 0)) continue;
       const entry = byDungeon.get(src.where) || { where: src.where, stamina: src.stamina, perRun: 0 };
-      entry.perRun += src.chance * src.count * unitValue(slug, data);
+      entry.perRun += src.count * unitValue(slug, data);
       byDungeon.set(src.where, entry);
     }
   }
@@ -90,7 +90,7 @@ function daysToFinish(stamina, perDay) {
 /** All known sources for one item, dungeons first by expected yield per stamina. */
 function sourcesFor(slug, data) {
   const list = (data.sources[slug] || []).map((s) => ({ ...s }));
-  const rank = (s) => (s.type === "dungeon" && s.stamina > 0 ? (s.chance * s.count) / s.stamina : -1);
+  const rank = (s) => (s.stamina > 0 ? s.count / s.stamina : -1);
   return list.sort((a, b) => rank(b) - rank(a));
 }
 
