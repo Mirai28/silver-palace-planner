@@ -13,20 +13,27 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ value: a 
 
 const NODE_LABEL = ["", "Planned", "Unlocked"];
 
-/** Little line glyphs (24x24 grid) picked from the stat name. */
-const GLYPHS = {
-  hp: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
-  def: "M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z",
-  atk: "M6 18L18 6M14 6h4v4M7 14l3 3M5 19l2-2",
-  dmg: "M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3-1-3 0-6 1-9z",
-  other: "M12 3l7 9-7 9-7-9z",
+/** Stat icons, taken from the game data (p_talentattributecontenttable -> c_outsideattributedisplaytable). Keyed by the stat name used in data/characters; unknown stats get a generic icon. */
+const STAT_ICONS = {
+  "ATK %": "atk",
+  "HP %": "hp",
+  "DEF %": "def",
+  "Ultimate Charge Efficiency": "charge",
+  "Break Exploit": "break-exploit",
+  "Break DMG": "break-dmg",
+  "Ignis DMG Bonus": "ignis",
+  "Fulmen DMG Bonus": "fulmen",
+  "Glacies DMG Bonus": "glacies",
+  "Gravitas DMG Bonus": "gravitas",
+  "Radiatio DMG Bonus": "radiatio",
+  "Alba DMG Bonus": "alba",
+  "CRIT Rate": "crit",
+  "Resonance CRIT": "resonance-crit",
+  "Healing Bonus": "heal",
 };
-const glyphFor = (stat = "") => {
-  const t = stat.toLowerCase();
-  return /hp|health/.test(t) ? GLYPHS.hp : /def/.test(t) ? GLYPHS.def : /atk|attack/.test(t) ? GLYPHS.atk : /dmg|bonus/.test(t) ? GLYPHS.dmg : GLYPHS.other;
-};
-const svgIcon = (d) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+/** Drawn as a CSS mask so the icon takes the node's text colour (locked / planned / unlocked). The url is set inline, not via a CSS variable, so it resolves against the page rather than css/. */
+const statIcon = (stat = "") =>
+  `<span class="stat-ico" aria-hidden="true" style="-webkit-mask-image:url(assets/img/stats/${STAT_ICONS[stat] || "other"}.png);mask-image:url(assets/img/stats/${STAT_ICONS[stat] || "other"}.png)"></span>`;
 
 /** Split n nodes over b branches, giving the extras to the branches nearest the middle-left/right (5 branches, 12 nodes -> 2,3,2,3,2). */
 function branchCounts(n, b) {
@@ -82,7 +89,7 @@ function nodeSection(owner, settings) {
         .join("<br>");
       const p = pts[k];
       nodes += `<button class="fan-node state-${states[ix]}" style="left:${p.x / 10}%;top:${ty(p.y)}%" data-action="cycle-node" data-index="${ix}" aria-label="Node ${ix + 1}: ${esc(node?.stat || "Stat")}, ${NODE_LABEL[states[ix]] || "locked"}">
-      ${svgIcon(glyphFor(node?.stat))}
+      ${statIcon(node?.stat)}
       <span class="fan-num">#${ix + 1}</span>
       <span class="fan-tip ${p.y < 190 ? "down" : ""}"><b>${esc(node?.stat || "Stat")} +${esc(node?.value ?? "?")}%</b>${cost}<em>${NODE_LABEL[states[ix]] || "Not unlocked"}</em></span>
     </button>`;

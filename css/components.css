@@ -497,7 +497,12 @@ body.roster-dragging * {
   background: rgba(40, 46, 70, 0.7); border: 2px solid #3b4466; color: #6f7899;
   transition: transform 0.15s, box-shadow 0.2s;
 }
-.fan-node svg { width: 52%; height: 52%; }
+.fan-node .stat-ico {
+  width: 62%; height: 62%; background-color: currentColor;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
 .fan-node:hover, .fan-node:focus-visible { transform: translate(-50%, -50%) scale(1.12); z-index: 5; outline: none; border-color: var(--accent2); }
 .fan-num { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 4px; font-size: max(10px, 1.5cqw); font-weight: 700; color: var(--text-muted); }
 .fan-node.state-1 { background: #181c2c; border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px rgba(200, 169, 110, 0.5); }
