@@ -168,6 +168,14 @@ select {
 .btn-done:hover {
   background: rgba(90, 158, 111, 0.25);
 }
+.btn-partial {
+  background: rgba(214, 162, 74, 0.1);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.btn-partial:hover {
+  background: rgba(214, 162, 74, 0.25);
+}
 .btn-danger {
   background: rgba(201, 110, 110, 0.1);
   border-color: var(--danger);

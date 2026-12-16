@@ -13,6 +13,7 @@ import { openClaimModal } from "./ui/claim.js";
 import { ctx, imgFailed, imgLoaded } from "./ui/components.js";
 import { dataActions, renderDataPanel } from "./ui/data-panel.js";
 import { openItemDetails } from "./ui/details.js";
+import { openPartialModal } from "./ui/partial.js";
 import { $, $$, confirmDialog, delegate, esc, toast } from "./ui/dom.js";
 import { applyRangeChange, renderEditor } from "./ui/editor.js";
 import { renderInventory } from "./ui/inventory.js";
@@ -140,6 +141,7 @@ const actions = {
     });
   },
   "item-details": (el) => openItemDetails(el.dataset.item),
+  partial: () => openPartialModal(nav.entryId),
   async "mark-done"() {
     const entry = store.getEntryById(nav.entryId);
     if (!entry) return;

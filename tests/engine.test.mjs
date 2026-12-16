@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
-import { completeSettings, computeNeeds, defaultSettings, entryWarnings, nodeStates } from "../js/core/needs.js";
+import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
 import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
@@ -148,6 +148,59 @@ test("completeSettings moves every from up to its to", () => {
   const done = completeSettings(e.settings);
   assert.equal(done.level.from, "50");
   assert.equal(done.skills.skill.from, 4);
+});
+
+/* ---------- partial fulfilment ---------- */
+
+function plannedMorgane() {
+  const e = entry("character", "morgane", { level: { from: "1", to: "80" } });
+  e.settings.skills["skill"] = { from: 1, to: 4 };
+  e.settings.nodes = nodeStates(e.settings.nodes, e.settings.nodes.length).map((_, i) => (i < 3 ? NODE_PLANNED : 0));
+  return e;
+}
+const sumMaps = (...maps) => maps.reduce((t, m) => { for (const [k, v] of Object.entries(m)) t[k] = (t[k] || 0) + v; return t; }, {});
+const withSettings = (e, settings) => ({ ...e, settings });
+
+test("partial: choosing nothing costs nothing and changes nothing", () => {
+  const e = plannedMorgane();
+  const p = partialDefaults(e.settings);
+  assert.deepEqual(computeNeeds(withSettings(e, partialSettings(e.settings, p)), data), {});
+  assert.deepEqual(advanceSettings(e.settings, p), e.settings);
+});
+
+test("partial: skill + node steps plus what is left add up to the whole plan", () => {
+  const e = plannedMorgane();
+  e.settings.level = { from: "1", to: "1" }; // level exp is rounded per range, so compare skills and nodes
+  const p = partialDefaults(e.settings);
+  p.skills["skill"] = 3;
+  p.nodes = [0, 2];
+  const step = computeNeeds(withSettings(e, partialSettings(e.settings, p)), data);
+  const left = computeNeeds(withSettings(e, advanceSettings(e.settings, p)), data);
+  assert.deepEqual(sumMaps(step, left), computeNeeds(e, data));
+  assert.ok(Object.keys(step).length > 0);
+});
+
+test("partial: advancing keeps targets, moves current values, unlocks only the picked nodes", () => {
+  const e = plannedMorgane();
+  const p = partialDefaults(e.settings);
+  p.level = "30A";
+  p.skills["skill"] = 2;
+  p.nodes = [1];
+  const next = advanceSettings(e.settings, p);
+  assert.deepEqual(next.level, { from: "30A", to: "80" });
+  assert.deepEqual(next.skills["skill"], { from: 2, to: 4 });
+  assert.deepEqual(nodeStates(next.nodes, next.nodes.length).slice(0, 3), [NODE_PLANNED, NODE_DONE, NODE_PLANNED]);
+  assert.deepEqual(e.settings.level, { from: "1", to: "80" }, "the original settings are not mutated");
+});
+
+test("partial: a level step crossing an ascension costs that ascension", () => {
+  const e = plannedMorgane();
+  const p = partialDefaults(e.settings);
+  p.level = "20A";
+  const step = computeNeeds(withSettings(e, partialSettings(e.settings, p)), data);
+  assert.ok(step["ounce"] > 0);
+  const full = computeNeeds(e, data);
+  assert.ok(step["ounce"] <= full["ounce"]); // exp books are rounded per range, so only Ounce is comparable
 });
 
 /* ---------- fulfilment ---------- */

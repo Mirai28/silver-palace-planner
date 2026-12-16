@@ -653,3 +653,16 @@ textarea.text-input {
 
 /* ---- stamina icon (farm estimate) ---- */
 .stamina-icon { height: 19px; width: auto; vertical-align: calc(0.36em - 9.5px); }
+
+/* ---- partial fulfilment modal ---- */
+.modal.modal-partial { width: 920px; }
+.partial-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.partial-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.partial-row .upgrade-row-sub { min-height: 0; margin: 0; }
+.partial-from { min-width: 34px; text-align: center; color: var(--text-dim); font-weight: 600; }
+.partial-hint { color: var(--warn); min-height: 1em; margin-top: 8px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.partial-fan { margin-bottom: 8px; }
+.partial-fan .fan-board { margin: 0 auto; }
+.fan-node[data-picked] { outline: 2px solid var(--accent); outline-offset: 3px; }
+.fan-node:disabled { cursor: default; }

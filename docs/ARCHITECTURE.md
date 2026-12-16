@@ -18,5 +18,6 @@ js/main.js     boot, tabs, delegated events
 - `core/` never touches the DOM, so the tests and the validator import the same files in Node (`tests/helpers.mjs` only adds a data reader).
 - State changes go through `state.update(fn)`; it saves and re-renders the active tab.
 - Planner settings are `from → to` pairs per upgrade; `computeNeeds` sums every step between them.
+- Partial progress: `partialDefaults` / `partialSettings` / `advanceSettings` (needs.js) cost one step of a plan and then move the "from" values up while keeping the targets; `ui/partial.js` is the modal.
 - Exp items are a *pool* (any combination covers the total); tiered materials use `solveGroup`.
 - Adding a tab: write `renderX(panel)` in `js/ui/`, add a line to `TABS` in `js/main.js`.

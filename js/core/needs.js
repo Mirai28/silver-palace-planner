@@ -193,4 +193,44 @@ function completeSettings(settings) {
   return out;
 }
 
-export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, repairState };
+/* ---------------- partial fulfilment ---------------- */
+
+/**
+ * A "partial" is how far the player got on a plan without finishing it:
+ *   { level: checkpointId, skills: { [skillId]: level }, nodes: [nodeIndex, ...] }
+ * Level and skills sit between their current ("from") and target ("to") values; `nodes` lists
+ * the planned stat nodes that were unlocked. Nothing done yet = `partialDefaults`.
+ */
+function partialDefaults(settings) {
+  const skills = {};
+  for (const [id, r] of Object.entries(settings.skills || {})) skills[id] = r.from;
+  return { level: String(settings.level?.from ?? "1"), skills, nodes: [] };
+}
+
+/** Settings as if the plan ended at `partial`: what the partial step costs when passed to computeNeeds. */
+function partialSettings(settings, partial) {
+  const out = JSON.parse(JSON.stringify(settings));
+  if (out.level) out.level.to = partial.level;
+  for (const [id, r] of Object.entries(out.skills || {})) r.to = partial.skills?.[id] ?? r.from;
+  if (out.nodes) {
+    const picked = new Set(partial.nodes || []);
+    out.nodes = nodeStates(out.nodes, Array.isArray(out.nodes) ? out.nodes.length : 12).map((x, i) => (x === NODE_PLANNED && !picked.has(i) ? NODE_NONE : x));
+  }
+  return out;
+}
+
+/** Settings after the player did the partial step: "from" moves up to the partial value, the targets stay. */
+function advanceSettings(settings, partial) {
+  const out = JSON.parse(JSON.stringify(settings));
+  if (out.level) out.level.from = partial.level;
+  for (const [id, r] of Object.entries(out.skills || {})) {
+    if (partial.skills?.[id] !== undefined) r.from = partial.skills[id];
+  }
+  if (out.nodes) {
+    const picked = new Set(partial.nodes || []);
+    out.nodes = nodeStates(out.nodes, Array.isArray(out.nodes) ? out.nodes.length : 12).map((x, i) => (x === NODE_PLANNED && picked.has(i) ? NODE_DONE : x));
+  }
+  return out;
+}
+
+export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, repairState, partialDefaults, partialSettings, advanceSettings };
