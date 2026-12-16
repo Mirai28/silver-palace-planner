@@ -43,7 +43,6 @@
 
   function buildShell() {
     $("#tabs").innerHTML =
-      `<span class="app-title">Silver Palace Planner</span>` +
       TABS.map((t) => `<button class="tab" data-tab="${t.id}">${t.label}</button>`).join("") +
       `<span class="tab-spacer"></span>`;
     $("#content").innerHTML = TABS.map((t) => `<div class="panel" id="panel-${t.id}"></div>`).join("");
