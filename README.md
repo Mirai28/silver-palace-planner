@@ -1,5 +1,7 @@
 # Silver Palace Planner
 
+https://mirai28.github.io/silver-palace-planner/
+
 Plan your Silver Palace upgrades. Add the characters and motives you're leveling, set where they are now and where you want them, and the planner totals every material you need. It subtracts what's already in your inventory, counts 3:1 crafting between tiers, and estimates how long each material takes to farm.
 
 Static site. No build step, no dependencies, no backend. Your roster and inventory are stored in your browser (with JSON export/import).
