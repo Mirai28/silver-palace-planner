@@ -1,8 +1,6 @@
 # Silver Palace Planner
 
-**[Open the planner](https://mirai28.github.io/silver-palace-planner/)**
-
-[![check](https://github.com/Mirai28/silver-palace-planner/actions/workflows/check.yml/badge.svg)](https://github.com/Mirai28/silver-palace-planner/actions/workflows/check.yml)
+https://mirai28.github.io/silver-palace-planner/
 
 Plan your Silver Palace upgrades. Add the characters and motives you're leveling, set where they are now and where you want them, and the planner totals every material you need. It subtracts what's already in your inventory, counts 3:1 crafting between tiers, and estimates how long each material takes to farm.
 
