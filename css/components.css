@@ -486,14 +486,14 @@ body.roster-dragging * {
 
 /* ---- stat nodes: skill-tree fan ---- */
 .fan-scroll { overflow-x: auto; margin-bottom: 6px; }
-.fan-board { position: relative; width: 100%; max-width: 640px; min-width: 460px; aspect-ratio: 1000 / 400; container-type: inline-size; }
+.fan-board { position: relative; width: 100%; max-width: 800px; min-width: 460px; aspect-ratio: 1000 / 400; container-type: inline-size; }
 .fan-rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fan-line { stroke: rgba(150, 160, 200, 0.28); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fan-line.lit { stroke: #dfe6ff; stroke-width: 2.5; filter: drop-shadow(0 0 3px rgba(170, 190, 255, 0.9)); }
 
 .fan-node {
   position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
-  width: 5.6cqw; height: 5.6cqw; display: grid; place-items: center; padding: 0; cursor: pointer;
+  width: 7.4cqw; height: 7.4cqw; display: grid; place-items: center; padding: 0; cursor: pointer;
   background: rgba(40, 46, 70, 0.7); border: 2px solid #3b4466; color: #6f7899;
   transition: transform 0.15s, box-shadow 0.2s;
 }
@@ -504,11 +504,8 @@ body.roster-dragging * {
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .fan-node:hover, .fan-node:focus-visible { transform: translate(-50%, -50%) scale(1.12); z-index: 5; outline: none; border-color: var(--accent2); }
-.fan-num { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 4px; font-size: max(10px, 1.5cqw); font-weight: 700; color: var(--text-muted); }
 .fan-node.state-1 { background: #181c2c; border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px rgba(200, 169, 110, 0.5); }
-.fan-node.state-1 .fan-num { color: var(--accent); }
 .fan-node.state-2 { background: radial-gradient(circle at 50% 35%, #fff, #cfd7f5); border-color: #fff; color: #1a1f33; box-shadow: 0 0 8px rgba(190, 205, 255, 0.5); }
-.fan-node.state-2 .fan-num { color: #cfd7f5; }
 
 .fan-tip {
   display: none; position: absolute; bottom: 118%; left: 50%; transform: translateX(-50%); z-index: 9;

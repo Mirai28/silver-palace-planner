@@ -90,7 +90,6 @@ function nodeSection(owner, settings) {
       const p = pts[k];
       nodes += `<button class="fan-node state-${states[ix]}" style="left:${p.x / 10}%;top:${ty(p.y)}%" data-action="cycle-node" data-index="${ix}" aria-label="Node ${ix + 1}: ${esc(node?.stat || "Stat")}, ${NODE_LABEL[states[ix]] || "locked"}">
       ${statIcon(node?.stat)}
-      <span class="fan-num">#${ix + 1}</span>
       <span class="fan-tip ${p.y < 190 ? "down" : ""}"><b>${esc(node?.stat || "Stat")} +${esc(node?.value ?? "?")}%</b>${cost}<em>${NODE_LABEL[states[ix]] || "Not unlocked"}</em></span>
     </button>`;
     });
