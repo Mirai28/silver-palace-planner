@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEngineAndData } from "./helpers.mjs";
+import { loadGameData } from "./helpers.mjs";
+import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
+import { completeSettings, computeNeeds, defaultSettings, entryWarnings, nodeStates } from "../js/core/needs.js";
+import { consume, fulfil } from "../js/core/fulfillment.js";
+import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
-const { SP, data } = await loadEngineAndData();
-const { solveGroup, consumeGroup, checkpoints, expToItems, expBetween, computeNeeds, defaultSettings, entryWarnings, completeSettings, fulfil, consume } = SP;
+const data = await loadGameData();
 
 function entry(type, ref, patch = {}) {
   const owner = (type === "character" ? data.characters : data.motives).get(ref);
@@ -111,7 +114,7 @@ test("stat nodes are planned one by one, each with its own cost (confirmed value
 });
 
 test("nodes: old { from, to } saves still load", () => {
-  assert.deepEqual(SP.nodeStates({ from: 1, to: 3 }, 4), [2, 1, 1, 0]);
+  assert.deepEqual(nodeStates({ from: 1, to: 3 }, 4), [2, 1, 1, 0]);
 });
 
 test("nodes: no constellation data or rules remain", () => {

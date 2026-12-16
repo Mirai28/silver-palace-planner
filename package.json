@@ -4,10 +4,29 @@
   "private": true,
   "type": "module",
   "description": "Upgrade-material planner for Silver Palace (static site, no build step).",
+  "homepage": "https://mirai28.github.io/silver-palace-planner/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mirai28/silver-palace-planner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mirai28/silver-palace-planner/issues"
+  },
+  "author": "Mirai",
+  "license": "MIT",
+  "keywords": [
+    "silver-palace",
+    "planner",
+    "gacha",
+    "material-calculator"
+  ],
   "scripts": {
+    "start": "node tools/serve.mjs",
     "test": "node --test",
     "validate": "node tools/validate-data.mjs",
     "check": "npm run validate && npm test"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -2,14 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ROOT, loadEngineAndData } from "./helpers.mjs";
+import { ROOT, loadGameData } from "./helpers.mjs";
+import { ascensionTemplate, compareItems, resolveCost, skillSteps } from "../js/core/data.js";
+import { bucketsFor, daysToFinish } from "../js/core/farm.js";
+import { fulfil } from "../js/core/fulfillment.js";
+import { computeNeeds, defaultSettings, repairState, skillRange } from "../js/core/needs.js";
 
-const { SP, data } = await loadEngineAndData();
-const { bucketsFor, compareItems, computeNeeds, daysToFinish, defaultSettings, fulfil, repairState, resolveCost, skillRange, skillSteps } = SP;
+const data = await loadGameData();
 
-// state.js is a browser script that is not part of the core list; load it the same way for the save-migration tests
+// state.js saves to localStorage; give Node a stand-in before the save-migration tests use it
 globalThis.localStorage = { setItem() {}, getItem: () => null };
-(0, eval)(readFileSync(path.join(ROOT, "js/core/state.js"), "utf8"));
+const { exportJson, getState, importJson, setRepair } = await import("../js/core/state.js");
 
 const section = (id) => data.sections.find((s) => s.id === id);
 const sortedIn = (id, slugs) => [...slugs].sort(compareItems(section(id), data));
@@ -98,7 +101,7 @@ test("every motive ends with its rarity's key, except Resurrection and Burned to
   const key = { 3: "bronze-key-of-acquaintance", 4: "silver-key-of-perception", 5: "gold-key-of-enlightenment" };
   const noKey = [];
   for (const m of data.motives.values()) {
-    const last = SP.ascensionTemplate("motive", m, data).at(-1);
+    const last = ascensionTemplate("motive", m, data).at(-1);
     const items = resolveCost(last, m, data).map((l) => l.item);
     if (!items.includes(key[m.rarity])) noKey.push(m.id);
   }
@@ -146,13 +149,13 @@ test("repairState: unknown level checkpoints are reset; a clean plan is left alo
 });
 
 test("state: a version 1 save is migrated, repaired and stamped version 2", () => {
-  SP.setRepair((s, opts) => repairState(s, data, opts));
+  setRepair((s, opts) => repairState(s, data, opts));
   const old = { version: 1, roster: [savedEntry({ "passive-skill": { from: 1, to: 2 } })], inventory: {}, collapsed: [] };
-  SP.importJson(JSON.stringify(old));
-  const s = SP.getState();
+  importJson(JSON.stringify(old));
+  const s = getState();
   assert.equal(s.version, 2);
   assert.deepEqual(s.roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
   // importing the same plan again as version 2 must not shift it a second time
-  SP.importJson(SP.exportJson());
-  assert.deepEqual(SP.getState().roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
+  importJson(exportJson());
+  assert.deepEqual(getState().roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
 });

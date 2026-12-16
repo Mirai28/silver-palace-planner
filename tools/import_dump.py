@@ -56,19 +56,11 @@ OUT_DIR = "data"
 
 
 def dump(path, obj):
-    """Write obj as data/<key>.js:  SP.defineData("<key>", {...});
-
-    Data is JavaScript rather than JSON so index.html works when opened
-    straight from disk (browsers block fetch() of local JSON files).
-    """
-    if path.endswith(".json"):
-        path = path[:-5] + ".js"
-    key = os.path.relpath(path[:-3], OUT_DIR).replace(os.sep, "/")
+    """Write obj as pretty-printed JSON, with LF line endings and a trailing newline."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(f'SP.defineData("{key}", ')
         json.dump(obj, f, indent=2, ensure_ascii=False)
-        f.write(");\n")
+        f.write("\n")
 
 
 def main():
@@ -351,7 +343,7 @@ def main():
             rec["costs"] = char_template(c)  # explicit override, see docs/DATA.md
         dump(f"{out}/characters/{cid}.json", rec)
         char_index.append(cid)
-    dump(f"{out}/characters/_index.json", char_index)
+    dump(f"{out}/characters/index.json", char_index)
 
     # ------------------------------------------------------------ write motives
     mot_index = []
@@ -370,7 +362,7 @@ def main():
             rec["costs"] = {"ascension": t}
         dump(f"{out}/motives/{mid}.json", rec)
         mot_index.append(mid)
-    dump(f"{out}/motives/_index.json", mot_index)
+    dump(f"{out}/motives/index.json", mot_index)
 
     # ----------------------------------------------------------- rules / materials
     # key items are referenced by the motive template as concrete items already.
