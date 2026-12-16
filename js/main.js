@@ -1,0 +1,268 @@
+/**
+ * Entry point: load data + saved state, build the tabs, wire up events.
+ *
+ * To add a tab: write a `renderX(panel)` function in js/ui/ and add one line
+ * to TABS below.
+ */
+(function (SP) {
+  const {
+    $,
+    $$,
+    applyRangeChange,
+    completeSettings,
+    computeNeeds,
+    confirmDialog,
+    consume,
+    ctx,
+    dataActions,
+    defaultSettings,
+    delegate,
+    getEntity,
+    goTo,
+    nodeStates,
+    nodeTemplate,
+    loadData,
+    scriptReader,
+    nav,
+    onSwitch,
+    openItemDetails,
+    renderBrowser,
+    renderDataPanel,
+    renderEditor,
+    renderInventory,
+    renderSummary,
+    toast,
+  } = SP;
+  const store = SP;
+  const TABS = [
+    { id: "summary", label: "Summary", render: renderSummary },
+    { id: "inventory", label: "Inventory", render: renderInventory },
+    { id: "entity", label: "Character / Motive", render: (p) => (nav.entryId ? renderEditor(p) : renderBrowser(p)) },
+    { id: "data", label: "Data", render: renderDataPanel },
+  ];
+
+  function buildShell() {
+    $("#tabs").innerHTML =
+      `<span class="app-title">Silver Palace Planner</span>` +
+      TABS.map((t) => `<button class="tab" data-tab="${t.id}">${t.label}</button>`).join("") +
+      `<span class="tab-spacer"></span>`;
+    $("#content").innerHTML = TABS.map((t) => `<div class="panel" id="panel-${t.id}"></div>`).join("");
+  }
+
+  function renderActive() {
+    const tab = TABS.find((t) => t.id === nav.tab);
+    const panel = $(`#panel-${tab.id}`);
+    const top = panel.scrollTop;
+    tab.render(panel);
+    panel.scrollTop = top;
+  }
+
+  function switchTab(id) {
+    nav.tab = id;
+    $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === id));
+    $$(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${id}`));
+    renderActive();
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  function addEntry(type, ref) {
+    const owner = getEntity(ctx.data, type, ref);
+    let entry = store.findEntry(type, ref);
+    if (!entry) {
+      store.update((s) => {
+        entry = { id: s.nextId++, type, ref, settings: defaultSettings(type, owner, ctx.data) };
+        s.roster.push(entry);
+      });
+    }
+    return entry;
+  }
+
+  const actions = {
+    "toggle-collapse"(el) {
+      const id = el.dataset.id;
+      store.update((s) => {
+        s.collapsed = s.collapsed.includes(id) ? s.collapsed.filter((x) => x !== id) : [...s.collapsed, id];
+      });
+    },
+    "open-entry"(el, ev) {
+      if (ev.target.closest('[data-action="toggle-entry"]')) return;
+      goTo("entity", Number(el.dataset.id));
+    },
+    "toggle-entry"(el, ev) {
+      ev.stopPropagation();
+      store.update((s) => {
+        const e = s.roster.find((x) => x.id === Number(el.dataset.id));
+        if (e) e.disabled = !e.disabled;
+      });
+    },
+    "add-entry": () => goTo("entity", null),
+    "duplicate-entry"() {
+      // another independent copy of the same motive, starting from default targets
+      const cur = store.getEntryById(nav.entryId);
+      if (!cur || cur.type !== "motive") return;
+      const owner = getEntity(ctx.data, cur.type, cur.ref);
+      let copy;
+      store.update((s) => {
+        copy = { id: s.nextId++, type: cur.type, ref: cur.ref, settings: defaultSettings(cur.type, owner, ctx.data) };
+        s.roster.push(copy);
+      });
+      goTo("entity", copy.id);
+      toast("Added another copy");
+    },
+    "pick-entity"(el) {
+      const entry = addEntry(el.dataset.type, el.dataset.ref);
+      goTo("entity", entry.id);
+    },
+    "back-to-browser": () => goTo("entity", null),
+    filter(el) {
+      const { group, value } = el.dataset;
+      nav.filters[group] = value === "" ? null : group === "rarity" ? Number(value) : value;
+      if (group === "type" && value === "") nav.filters.type = "all";
+      renderActive();
+    },
+    claim: (el) => SP.openClaimModal(el.dataset.where),
+    "inv-step"(el, ev) {
+      const slug = el.dataset.item;
+      const delta = Number(el.dataset.delta) * (ev.shiftKey ? 10 : 1);
+      store.update((s) => {
+        s.inventory[slug] = Math.max(0, (Number(s.inventory[slug]) || 0) + delta);
+      });
+    },
+    craft(el, ev) {
+      // double-click to craft: avoids accidental inventory changes
+      if (ev.detail < 2) return toast("Double-click to craft");
+      const slug = el.dataset.item;
+      const n = Number(el.dataset.n);
+      const g = ctx.data.itemGroup[slug];
+      const group = ctx.data.groups[g.group];
+      const lower = group.tiers[g.tier - 1];
+      store.update((s) => {
+        s.inventory[lower] = Math.max(0, (Number(s.inventory[lower]) || 0) - n * group.craftRatio);
+        s.inventory[slug] = (Number(s.inventory[slug]) || 0) + n;
+      });
+    },
+    "cycle-node"(el) {
+      const i = Number(el.dataset.index);
+      store.update((s) => {
+        const e = s.roster.find((x) => x.id === nav.entryId);
+        const states = nodeStates(e.settings.nodes, nodeTemplate(getEntity(ctx.data, "character", e.ref), ctx.data).length);
+        states[i] = (states[i] + 1) % 3; // none -> planned -> unlocked -> none
+        e.settings.nodes = states;
+      });
+    },
+    "item-details": (el) => openItemDetails(el.dataset.item),
+    async "mark-done"() {
+      const entry = store.getEntryById(nav.entryId);
+      if (!entry) return;
+      const ok = await confirmDialog(
+        "Mark as done?",
+        "This spends the required materials from your inventory (crafting where needed) and sets each current level to its target.",
+        { confirmLabel: "Mark done" },
+      );
+      if (!ok) return;
+      const needs = computeNeeds(entry, ctx.data);
+      store.update((s) => {
+        s.inventory = consume(needs, s.inventory, ctx.data);
+        const e = s.roster.find((x) => x.id === entry.id);
+        e.settings = completeSettings(e.settings);
+      });
+      toast("Marked done");
+    },
+    async "remove-entry"() {
+      if (!(await confirmDialog("Remove from roster?", "Your inventory is not changed.", { confirmLabel: "Remove", danger: true }))) return;
+      const id = nav.entryId;
+      nav.entryId = null;
+      store.update((s) => {
+        s.roster = s.roster.filter((e) => e.id !== id);
+      });
+    },
+    ...dataActions,
+  };
+
+  function wireEvents() {
+    document.addEventListener("click", (ev) => {
+      const tab = ev.target.closest(".tab");
+      if (tab) {
+        nav.entryId = null;
+        switchTab(tab.dataset.tab);
+      }
+    });
+    delegate(document, "click", actions);
+
+    // right-click a roster card = its include/exclude button
+    document.addEventListener("contextmenu", (ev) => {
+      const card = ev.target.closest(".roster-card[data-id]");
+      if (!card) return;
+      ev.preventDefault();
+      if (ev.pointerType === "touch" || document.body.classList.contains("roster-dragging")) return;
+      actions["toggle-entry"](card, ev);
+    });
+
+    // inventory typing + range selects
+    document.addEventListener("change", (ev) => {
+      const t = ev.target;
+      if (t.matches(".mat-card-input[data-item]")) {
+        const v = Math.max(0, Math.floor(Number(t.value) || 0));
+        store.update((s) => {
+          s.inventory[t.dataset.item] = v;
+        });
+      } else if (t.matches("select[data-range]")) {
+        const entry = store.getEntryById(nav.entryId);
+        if (!entry) return;
+        store.update((s) => {
+          const e = s.roster.find((x) => x.id === entry.id);
+          applyRangeChange(e, t.dataset.range, t.dataset.key, t.dataset.end, t.value);
+        });
+      }
+    });
+
+    // missing images -> lettered placeholder
+    document.addEventListener(
+      "error",
+      (ev) => {
+        const el = ev.target;
+        if (el.tagName === "IMG" && el.dataset.fb !== undefined) {
+          const fb = document.createElement("div");
+          fb.className = "img-fb";
+          fb.textContent = el.dataset.fb;
+          el.replaceWith(fb);
+          SP.imgFailed.add(el.getAttribute("src")); // remembered so re-renders draw the placeholder straight away
+        }
+      },
+      true,
+    );
+    document.addEventListener("load", (ev) => ev.target.tagName === "IMG" && SP.imgLoaded.add(ev.target.getAttribute("src")), true);
+
+    // drag to reorder roster (see ui/roster-drag.js)
+    SP.wireRosterDrag(
+      (ids) =>
+        store.update((s) => {
+          const byId = new Map(s.roster.map((e) => [e.id, e]));
+          s.roster = [...ids.map((id) => byId.get(id)).filter(Boolean), ...s.roster.filter((e) => !ids.includes(e.id))];
+        }),
+      renderActive,
+    );
+  }
+
+  async function boot() {
+    buildShell();
+    try {
+      ctx.data = await loadData(scriptReader("data"));
+    } catch (e) {
+      $("#content").innerHTML = `<div class="panel active"><div class="empty-note">Could not load game data: ${SP.esc(e.message)}.<br></div></div>`;
+      return;
+    }
+    store.setRepair((s, opts) => SP.repairState(s, ctx.data, opts));
+    ctx.state = store.load();
+    store.subscribe((s) => {
+      ctx.state = s;
+      renderActive();
+    });
+    onSwitch(switchTab);
+    wireEvents();
+    switchTab("summary");
+  }
+
+  boot();
+})((globalThis.SP = globalThis.SP || {}));

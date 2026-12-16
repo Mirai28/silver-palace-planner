@@ -1,0 +1,22 @@
+SP.defineData("characters/_index", [
+  "cinderella",
+  "cynthia-ii",
+  "detective",
+  "gratia",
+  "morgane",
+  "red-rose",
+  "rex",
+  "tinsley",
+  "alf",
+  "argos",
+  "bentham",
+  "captain-kaboom",
+  "cordelia",
+  "feys",
+  "firtho",
+  "grimm",
+  "gucia",
+  "lorin",
+  "skink",
+  "susan"
+]);

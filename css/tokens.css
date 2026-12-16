@@ -1,0 +1,36 @@
+/* Design tokens. Change colours / sizes here and the whole planner follows. */
+:root {
+  --bg: #0d0f14;
+  --surface: #13161e;
+  --panel: #181c26;
+  --border: #252a38;
+  --border2: #2e3448;
+  --text: #e8eaf0;
+  --text-dim: #7a8099;
+  --text-muted: #4a5068;
+  --accent: #c8a96e;
+  --accent2: #7eb8c9;
+  --done: #5a9e6f;
+  --danger: #c96e6e;
+  --warn: #d6a24a;
+
+  /* item rarity frames (item.rarity 1-5) */
+  --rarity-1: #22786b;
+  --rarity-2: #22786b;
+  --rarity-3: #283d82;
+  --rarity-4: #973f81;
+  --rarity-5: #977424;
+
+  /* roles */
+  --role-hero: #c8a96e;
+  --role-guardian: #5f9fd1;
+  --role-outlaw: #c96e6e;
+  --role-victim: #a47ec9;
+  --role-saviour: #6fbf8a;
+  --role-witness: #5fc4bd;
+
+  --fulfilled: 0.38;
+  --icon-size: 84px;
+  --radius: 0px;
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

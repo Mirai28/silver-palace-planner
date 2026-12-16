@@ -1,0 +1,207 @@
+/**
+ * What does a roster entry need?
+ *
+ * An entry is { id, type: "character" | "motive", ref: "<entity id>", settings }.
+ * `computeNeeds` turns the from -> to ranges in `settings` into one flat
+ * { itemSlug: count } map by walking the cost templates in data/rules.
+ */
+(function (SP) {
+  const { ascensionTemplate, checkpointIndex, checkpoints, expBetween, expToItems, getEntity, nodeTemplate, resolveCost, skillSteps } = SP;
+  /* ---------------- stat nodes ---------------- */
+
+  // Every stat node is tracked on its own: not unlocked, planned (spend materials
+  // on it), or already unlocked. Nodes have different costs, so they are not a range.
+  const NODE_NONE = 0;
+  const NODE_PLANNED = 1;
+  const NODE_DONE = 2;
+
+  /** Node states as an array of `count` values. Understands the old { from, to } save format. */
+  function nodeStates(raw, count) {
+    if (Array.isArray(raw)) return Array.from({ length: count }, (_, i) => raw[i] || NODE_NONE);
+    const from = raw?.from ?? 0;
+    const to = raw?.to ?? 0;
+    return Array.from({ length: count }, (_, i) => (i < from ? NODE_DONE : i < to ? NODE_PLANNED : NODE_NONE));
+  }
+
+  /* ---------------- default settings ---------------- */
+
+  function skillRange(owner, skill, data) {
+    const steps = skillSteps(owner, skill, data);
+    return { min: steps[0].to - 1, max: steps[steps.length - 1].to };
+  }
+
+  function defaultSettings(type, owner, data) {
+    if (type === "motive") return { level: { from: "1", to: "1" } };
+    const skills = {};
+    for (const sk of owner.skills) {
+      const { min } = skillRange(owner, sk, data);
+      skills[sk.id] = { from: min, to: min };
+    }
+    return {
+      level: { from: "1", to: "1" },
+      skills,
+      nodes: nodeTemplate(owner, data).map(() => NODE_NONE),
+    };
+  }
+
+  /* ---------------- needs ---------------- */
+
+  function addAll(needs, lines) {
+    for (const { item, count } of lines) {
+      if (count > 0) needs[item] = (needs[item] || 0) + count;
+    }
+  }
+
+  function levelNeeds(needs, type, owner, settings, data) {
+    const list = checkpoints(type, data.progression);
+    const a = checkpointIndex(list, settings.level?.from);
+    const b = checkpointIndex(list, settings.level?.to);
+    if (b <= a) return;
+    const from = list[a];
+    const to = list[b];
+
+    // Ascension steps crossed
+    const asc = ascensionTemplate(type, owner, data);
+    for (let step = from.asc; step < to.asc; step++) {
+      if (asc[step]) addAll(needs, resolveCost(asc[step], owner, data));
+    }
+
+    // Exp + Ounce for plain levelling
+    const curveSet = type === "character" ? data.progression.characterExp : data.progression.motiveExp;
+    const expItems = type === "character" ? data.progression.characterExpItems : data.progression.motiveExpItems;
+    const curve = curveSet[owner.rarity];
+    if (curve) {
+      const { exp, money } = expBetween(curve, from.level, to.level);
+      if (money > 0) needs[data.progression.currency] = (needs[data.progression.currency] || 0) + money;
+      addAll(
+        needs,
+        Object.entries(expToItems(exp, expItems)).map(([item, count]) => ({ item, count })),
+      );
+    }
+  }
+
+  /** { itemSlug: count } for the whole entry. */
+  function computeNeeds(entry, data) {
+    const owner = getEntity(data, entry.type, entry.ref);
+    const needs = {};
+    if (!owner) return needs;
+    const s = entry.settings || {};
+
+    levelNeeds(needs, entry.type, owner, s, data);
+    if (entry.type !== "character") return needs;
+
+    for (const sk of owner.skills) {
+      const r = s.skills?.[sk.id];
+      if (!r) continue;
+      for (const step of skillSteps(owner, sk, data)) {
+        if (step.to - 1 >= r.from && step.to <= r.to) addAll(needs, resolveCost(step.cost, owner, data));
+      }
+    }
+
+    // Each stat node has its own cost and is planned on its own.
+    const nodes = nodeTemplate(owner, data);
+    nodeStates(s.nodes, nodes.length).forEach((state, i) => {
+      if (state === NODE_PLANNED) addAll(needs, resolveCost(nodes[i], owner, data));
+    });
+    return needs;
+  }
+
+  /* ---------------- repairing saved plans ---------------- */
+
+  /**
+   * Make saved roster settings fit the current game data, so a data fix never leaves a plan
+   * pointing at levels that no longer exist (they would silently cost nothing).
+   *   - level checkpoints that do not exist are reset
+   *   - skill ranges are clamped into the skill's valid levels
+   *   - legacyPassive: saves from before state version 2 stored passive skills as Lv 1-2,
+   *     the game uses Lv 0-1, so those ranges move down by one first
+   * Returns true when anything changed.
+   */
+  function repairState(state, data, { legacyPassive = false } = {}) {
+    let changed = false;
+    const put = (obj, key, value) => {
+      if (obj[key] !== value) {
+        obj[key] = value;
+        changed = true;
+      }
+    };
+    for (const entry of state.roster || []) {
+      const owner = getEntity(data, entry.type, entry.ref);
+      const s = entry.settings;
+      if (!owner || !s) continue;
+
+      if (s.level) {
+        const list = checkpoints(entry.type, data.progression);
+        const ids = list.map((c) => c.id);
+        if (!ids.includes(String(s.level.from))) put(s.level, "from", "1");
+        if (!ids.includes(String(s.level.to))) put(s.level, "to", String(s.level.from));
+        if (ids.indexOf(String(s.level.to)) < ids.indexOf(String(s.level.from))) put(s.level, "to", String(s.level.from));
+      }
+
+      if (entry.type !== "character" || !s.skills) continue;
+      for (const sk of owner.skills) {
+        const r = s.skills[sk.id];
+        if (!r) continue;
+        const { min, max } = skillRange(owner, sk, data);
+        const shift = legacyPassive && sk.type === "Passive Skill" ? 1 : 0;
+        const clamp = (n) => Math.min(max, Math.max(min, Math.floor(Number(n) || 0)));
+        const from = clamp((Number(r.from) || 0) - shift);
+        const to = Math.max(from, clamp((Number(r.to) || 0) - shift));
+        put(r, "from", from);
+        put(r, "to", to);
+      }
+    }
+    return changed;
+  }
+
+  /* ---------------- sanity warnings ---------------- */
+
+  /**
+   * Skill upgrades are gated by ascension ("requires potential break level" in
+   * the game data). Return human-readable warnings when the target level of a
+   * skill is higher than the ascension this entry reaches.
+   */
+  function entryWarnings(entry, data) {
+    const warnings = [];
+    if (entry.type !== "character") return warnings;
+    const owner = getEntity(data, "character", entry.ref);
+    if (!owner) return warnings;
+    const s = entry.settings || {};
+    const list = checkpoints("character", data.progression);
+    const targetAsc = list[checkpointIndex(list, s.level?.to)].asc;
+    for (const sk of owner.skills) {
+      const r = s.skills?.[sk.id];
+      if (!r || r.to <= r.from) continue;
+      let need = 0;
+      for (const step of skillSteps(owner, sk, data)) {
+        if (step.to - 1 >= r.from && step.to <= r.to && step.needsAscension) need = Math.max(need, step.needsAscension);
+      }
+      if (need > targetAsc) {
+        warnings.push(`${sk.type} Lv ${r.to} needs Ascension ${need}; this plan only reaches ${targetAsc}.`);
+      }
+    }
+    return warnings;
+  }
+
+  /** Move every "from" up to its "to" (after the player has done the work). */
+  function completeSettings(settings) {
+    const out = JSON.parse(JSON.stringify(settings));
+    if (out.level) out.level.from = out.level.to;
+    for (const r of Object.values(out.skills || {})) r.from = r.to;
+    if (out.nodes) out.nodes = nodeStates(out.nodes, Array.isArray(out.nodes) ? out.nodes.length : 12).map((x) => (x === NODE_PLANNED ? NODE_DONE : x));
+    return out;
+  }
+
+  Object.assign(SP, {
+    NODE_NONE,
+    NODE_PLANNED,
+    NODE_DONE,
+    nodeStates,
+    skillRange,
+    defaultSettings,
+    computeNeeds,
+    entryWarnings,
+    completeSettings,
+    repairState,
+  });
+})((globalThis.SP = globalThis.SP || {}));

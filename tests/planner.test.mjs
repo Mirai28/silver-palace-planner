@@ -1,0 +1,158 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { ROOT, loadEngineAndData } from "./helpers.mjs";
+
+const { SP, data } = await loadEngineAndData();
+const { bucketsFor, compareItems, computeNeeds, daysToFinish, defaultSettings, fulfil, repairState, resolveCost, skillRange, skillSteps } = SP;
+
+// state.js is a browser script that is not part of the core list; load it the same way for the save-migration tests
+globalThis.localStorage = { setItem() {}, getItem: () => null };
+(0, eval)(readFileSync(path.join(ROOT, "js/core/state.js"), "utf8"));
+
+const section = (id) => data.sections.find((s) => s.id === id);
+const sortedIn = (id, slugs) => [...slugs].sort(compareItems(section(id), data));
+
+/* ---------- material sections ---------- */
+
+test("sections: Weekly Materials comes right after Special Materials", () => {
+  const ids = data.sections.map((s) => s.id);
+  assert.equal(ids.indexOf("weekly"), ids.indexOf("special") + 1);
+  assert.equal(section("weekly").title, "Weekly Materials");
+});
+
+test("sections: Twin Argent Strands and the motive keys are Special, the other two are Weekly", () => {
+  const special = section("special").kinds;
+  const weekly = section("weekly").kinds;
+  assert.ok(special.includes(data.items["twin-argent-strands"].kind));
+  for (const k of ["bronze-key-of-acquaintance", "silver-key-of-perception", "gold-key-of-enlightenment"]) {
+    assert.ok(special.includes(data.items[k].kind), `${k} should be in Special Materials`);
+  }
+  for (const w of ["everburning-chainsword", "embryo-in-a-bottle"]) {
+    assert.ok(weekly.includes(data.items[w].kind), `${w} should be in Weekly Materials`);
+  }
+  assert.equal(
+    data.sections.some((s) => s.id === "key"),
+    false,
+    "the separate Motive Keys section is gone",
+  );
+});
+
+test("sections: every item is shown in exactly one section", () => {
+  for (const [slug, item] of Object.entries(data.items)) {
+    const shown = data.sections.filter((s) => s.kinds.includes(item.kind));
+    assert.equal(shown.length, 1, `${slug} (${item.kind}) is in ${shown.length} sections`);
+  }
+});
+
+/* ---------- ordering ---------- */
+
+test("order: Special Materials lists Twin Argent Strands, then keys by rarity (Bronze, Silver, Gold)", () => {
+  const slugs = ["gold-key-of-enlightenment", "twin-argent-strands", "silver-key-of-perception", "bronze-key-of-acquaintance"];
+  assert.deepEqual(sortedIn("special", slugs), ["twin-argent-strands", "bronze-key-of-acquaintance", "silver-key-of-perception", "gold-key-of-enlightenment"]);
+});
+
+test("order: Ounce first, then character exp, then motive exp (each in progression order)", () => {
+  const p = data.progression;
+  const expected = ["ounce", ...p.characterExpItems.map((e) => e.item), ...p.motiveExpItems.map((e) => e.item)];
+  const shuffled = [...expected].reverse();
+  assert.deepEqual(sortedIn("currency", shuffled), expected);
+});
+
+test("bucketsFor: keys and Twin Argent Strands share a section; weekly items get their own", () => {
+  const needs = { "gold-key-of-enlightenment": 1, "twin-argent-strands": 2, "bronze-key-of-acquaintance": 1, "everburning-chainsword": 1 };
+  const special = bucketsFor(section("special"), needs, data).map((b) => b.slug);
+  assert.deepEqual(special, ["twin-argent-strands", "bronze-key-of-acquaintance", "gold-key-of-enlightenment"]);
+  assert.deepEqual(
+    bucketsFor(section("weekly"), needs, data).map((b) => b.slug),
+    ["everburning-chainsword"],
+  );
+});
+
+/* ---------- skills (confirmed in game) ---------- */
+
+test("passive skills go Lv 0 -> 1 and cost the same as an active skill's Lv 1 -> 2", () => {
+  for (const c of data.characters.values()) {
+    const passive = c.skills.find((s) => s.type === "Passive Skill");
+    const active = c.skills.find((s) => s.type === "Skill");
+    if (!passive || !active) continue;
+    assert.deepEqual(skillRange(c, passive, data), { min: 0, max: 1 }, `${c.id} passive range`);
+    const p = resolveCost(skillSteps(c, passive, data)[0].cost, c, data);
+    const a = resolveCost(skillSteps(c, active, data)[0].cost, c, data);
+    assert.deepEqual(p, a, `${c.id} passive step cost`);
+  }
+});
+
+test("active skills stop at Lv 10", () => {
+  for (const c of data.characters.values()) {
+    for (const sk of c.skills.filter((s) => s.type !== "Passive Skill")) {
+      assert.equal(skillRange(c, sk, data).max, 10, `${c.id} ${sk.id}`);
+    }
+  }
+});
+
+/* ---------- motive keys (confirmed in game) ---------- */
+
+test("every motive ends with its rarity's key, except Resurrection and Burned to Cinders", () => {
+  const key = { 3: "bronze-key-of-acquaintance", 4: "silver-key-of-perception", 5: "gold-key-of-enlightenment" };
+  const noKey = [];
+  for (const m of data.motives.values()) {
+    const last = SP.ascensionTemplate("motive", m, data).at(-1);
+    const items = resolveCost(last, m, data).map((l) => l.item);
+    if (!items.includes(key[m.rarity])) noKey.push(m.id);
+  }
+  assert.deepEqual(noKey.sort(), ["the-burned-to-cinders-mystery", "the-resurrection-mystery"]);
+});
+
+/* ---------- farming time ---------- */
+
+test("daysToFinish rounds up and needs a daily figure", () => {
+  assert.equal(daysToFinish(1000, 240), 5);
+  assert.equal(daysToFinish(241, 240), 2);
+  assert.equal(daysToFinish(0, 240), 0);
+  assert.equal(daysToFinish(500, 0), null);
+  assert.equal(daysToFinish(500, ""), null);
+});
+
+/* ---------- repairing saved plans ---------- */
+
+function savedEntry(skills, level = { from: "1", to: "1" }) {
+  const owner = data.characters.get("morgane");
+  const settings = { ...defaultSettings("character", owner, data), level, skills };
+  return { id: 1, type: "character", ref: "morgane", settings };
+}
+
+test("repairState: old passive plans (Lv 1-2) move to Lv 0-1", () => {
+  const state = { roster: [savedEntry({ "passive-skill": { from: 1, to: 2 } })] };
+  assert.equal(repairState(state, data, { legacyPassive: true }), true);
+  assert.deepEqual(state.roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
+  assert.equal(computeNeeds(state.roster[0], data)["ounce"] > 0, true, "the passive upgrade is planned again");
+});
+
+test("repairState: skill levels are clamped, and 'to' never sits below 'from'", () => {
+  const state = { roster: [savedEntry({ skill: { from: 1, to: 99 }, ultimate: { from: 7, to: 3 } })] };
+  repairState(state, data);
+  assert.deepEqual(state.roster[0].settings.skills.skill, { from: 1, to: 10 });
+  assert.deepEqual(state.roster[0].settings.skills.ultimate, { from: 7, to: 7 });
+});
+
+test("repairState: unknown level checkpoints are reset; a clean plan is left alone", () => {
+  const bad = { roster: [savedEntry({}, { from: "999", to: "20" })] };
+  repairState(bad, data);
+  assert.deepEqual(bad.roster[0].settings.level, { from: "1", to: "20" });
+  const good = { roster: [savedEntry({ skill: { from: 1, to: 4 } }, { from: "20", to: "40A" })] };
+  assert.equal(repairState(good, data), false);
+});
+
+test("state: a version 1 save is migrated, repaired and stamped version 2", () => {
+  SP.setRepair((s, opts) => repairState(s, data, opts));
+  const old = { version: 1, roster: [savedEntry({ "passive-skill": { from: 1, to: 2 } })], inventory: {}, collapsed: [] };
+  SP.importJson(JSON.stringify(old));
+  const s = SP.getState();
+  assert.equal(s.version, 2);
+  assert.deepEqual(s.roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
+  // importing the same plan again as version 2 must not shift it a second time
+  SP.importJson(SP.exportJson());
+  assert.deepEqual(SP.getState().roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
+});

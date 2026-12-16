@@ -1,0 +1,13 @@
+{
+  "name": "silver-palace-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Upgrade-material planner for Silver Palace (static site, no build step).",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node tools/validate-data.mjs",
+    "check": "npm run validate && npm test"
+  },
+  "engines": { "node": ">=18" }
+}
