@@ -70,6 +70,16 @@ select {
 .tab-spacer {
   flex: 1;
 }
+.repo-link {
+  display: flex;
+  flex-shrink: 0;
+  padding: 4px;
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+.repo-link:hover {
+  color: var(--accent);
+}
 .app-title {
   font-weight: 800;
   letter-spacing: 0.08em;
