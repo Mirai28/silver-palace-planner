@@ -4,6 +4,7 @@ import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
 import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
+import { bestFarm } from "../js/core/farm.js";
 import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
 const data = await loadGameData();
@@ -224,4 +225,37 @@ test("consume pays needs and keeps the rest", () => {
   const inv = consume({ ounce: 100 }, { ounce: 250, "can-conch": 4 }, data);
   assert.equal(inv.ounce, 150);
   assert.equal(inv["can-conch"], 4);
+});
+
+/* ---------- farm estimates: no deconstruct ---------- */
+
+test("bestFarm: higher-tier drops never cover a missing lower tier", () => {
+  const g = data.groups["role-guardian"];
+  const [i1, i2, i3, i4] = g.tiers;
+  // need 82 / 12 / 4, own 16 / 12 / 8 (Gauntlet surplus can't turn back into Instinct)
+  const needs = { [i1]: 82, [i2]: 12, [i3]: 4 };
+  const inv = { [i1]: 16, [i2]: 12, [i3]: 8 };
+  const rows = fulfil(needs, inv, data);
+  const bucket = { slugs: g.tiers, group: "role-guardian", slug: i1 };
+  const farm = bestFarm(bucket, rows, data);
+  // 66 Instinct short; only Instinct drops (2.5/run) can pay for it: ceil(66 / 2.5) = 27 runs
+  assert.equal(farm.runs, 27);
+  assert.equal(farm.totalStamina, farm.runs * farm.stamina);
+});
+
+test("bestFarm: Outlaw Insight shortage is covered by Instinct crafted up, not by Gauntlet/Legacy drops", () => {
+  const g = data.groups["role-outlaw"];
+  const [i1, i2] = g.tiers;
+  const needs = { [i2]: 32 };
+  const rows = fulfil(needs, { [i1]: 11, [i2]: 6, [g.tiers[2]]: 4 }, data);
+  const farm = bestFarm({ slugs: g.tiers, group: "role-outlaw", slug: i2 }, rows, data);
+  // 3 crafted from Instinct, 23 short. Per run: 3.2 Insight + 2.5/3 Instinct-worth. Gauntlet/Legacy add nothing.
+  assert.ok(farm.runs >= Math.ceil(23 / (3.2 + 2.5 / 3)));
+});
+
+test("bestFarm: nothing missing means zero runs", () => {
+  const g = data.groups["role-guardian"];
+  const rows = fulfil({ [g.tiers[0]]: 5 }, { [g.tiers[0]]: 9 }, data);
+  const farm = bestFarm({ slugs: g.tiers, group: "role-guardian", slug: g.tiers[0] }, rows, data);
+  assert.equal(farm.runs, 0);
 });

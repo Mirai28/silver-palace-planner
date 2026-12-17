@@ -17,7 +17,7 @@ function farmLine(bucket, rows) {
   const deficit = bucketDeficit(bucket, rows, data);
   const needed = bucket.slugs.some((s) => rows[s]?.need > 0);
   if (!needed) return null;
-  const farm = bestFarm(bucket.slugs, deficit, data);
+  const farm = bestFarm(bucket, rows, data);
   const dungeonName = (f) => f.where.replace(/\s+(?:[IVXL]+|\d+)$/, "");
   // Done: keep the dungeon card (title, Claim) so it doesn't change shape, and swap the estimate for "Complete".
   if (deficit === 0) return farm ? { dungeon: farm.where, where: dungeonName(farm), sub: "Complete", cls: " complete" } : { sub: "Complete", cls: " complete" };
