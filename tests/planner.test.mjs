@@ -12,7 +12,7 @@ const data = await loadGameData();
 
 // state.js saves to localStorage; give Node a stand-in before the save-migration tests use it
 globalThis.localStorage = { setItem() {}, getItem: () => null };
-const { exportJson, getState, importJson, setRepair } = await import("../js/core/state.js");
+const { STATE_VERSION, exportJson, getState, importJson, setRepair } = await import("../js/core/state.js");
 
 const section = (id) => data.sections.find((s) => s.id === id);
 const sortedIn = (id, slugs) => [...slugs].sort(compareItems(section(id), data));
@@ -148,12 +148,12 @@ test("repairState: unknown level checkpoints are reset; a clean plan is left alo
   assert.equal(repairState(good, data), false);
 });
 
-test("state: a version 1 save is migrated, repaired and stamped version 2", () => {
+test("state: a version 1 save is migrated, repaired and stamped with the current version", () => {
   setRepair((s, opts) => repairState(s, data, opts));
   const old = { version: 1, roster: [savedEntry({ "passive-skill": { from: 1, to: 2 } })], inventory: {}, collapsed: [] };
   importJson(JSON.stringify(old));
   const s = getState();
-  assert.equal(s.version, 2);
+  assert.equal(s.version, STATE_VERSION);
   assert.deepEqual(s.roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
   // importing the same plan again as version 2 must not shift it a second time
   importJson(exportJson());

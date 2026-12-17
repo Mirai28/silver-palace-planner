@@ -8,17 +8,20 @@
  *   inventory: { [itemSlug]: number },
  *   nextId:    number,
  *   collapsed: string[]   // ids of collapsed sections
+ *   trust:     { chars, priority, log, totalGiven, totalDate }   // gift tracker, see core/trust.js
  * }
  *
  * Change the shape? Bump STATE_VERSION and add a step to `migrate`.
  */
+import { freshTrust } from "./trust.js";
+
 const STORAGE_KEY = "silver_palace_planner_v1";
-const STATE_VERSION = 2; // 2: passive skills run Lv 0-1 (were 1-2)
+const STATE_VERSION = 3; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added
 
 const listeners = new Set();
 
 function fresh() {
-  return { version: STATE_VERSION, roster: [], inventory: {}, nextId: 1, collapsed: [] };
+  return { version: STATE_VERSION, roster: [], inventory: {}, nextId: 1, collapsed: [], trust: freshTrust() };
 }
 
 let state = fresh();
@@ -43,6 +46,7 @@ function migrate(raw) {
   if (!Array.isArray(s.roster)) s.roster = [];
   if (!s.inventory || typeof s.inventory !== "object") s.inventory = {};
   if (!Array.isArray(s.collapsed)) s.collapsed = [];
+  if (!s.trust || typeof s.trust !== "object" || Array.isArray(s.trust)) s.trust = freshTrust();
   s.nextId = Math.max(Number(s.nextId) || 1, ...s.roster.map((e) => (Number(e.id) || 0) + 1));
   s.version = STATE_VERSION;
   return s;

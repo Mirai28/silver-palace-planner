@@ -13,6 +13,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { DATA_DIR, nodeReader } from "../tests/helpers.mjs";
 import { ascensionTemplate, loadData, nodeTemplate, resolveCost, skillSteps } from "../js/core/data.js";
+import { GIFT_MODES, giftInfo, trustCharacters } from "../js/core/trust.js";
 
 const errors = [];
 const err = (msg) => errors.push(msg);
@@ -121,6 +122,43 @@ for (const m of data.motives.values()) {
   if (!data.rules.motive[m.rarity]) err(`${L}: no cost template for rarity ${m.rarity}`);
   else ascensionTemplate("motive", m, data).forEach((step, i) => tryResolve(`${L} ascension step ${i + 1}`, step, m));
   if (!data.progression.motiveExp[m.rarity]) err(`${L}: no exp curve for rarity ${m.rarity}`);
+}
+
+/* ---- Trust / gifts ---- */
+{
+  const T = data.trust;
+  const ids = trustCharacters(data);
+  const L = "rules/trust.json";
+  T.levels.forEach((s, i) => {
+    if (s.from !== i + 1 || s.to !== i + 2) err(`${L}: levels must run 1 → 2, 2 → 3, … in order (entry ${i + 1})`);
+    if (!(s.exp > 0)) err(`${L}: level ${s.from} → ${s.to} needs a positive exp`);
+  });
+  if (T.levels.length !== T.maxLevel - 1) err(`${L}: maxLevel is ${T.maxLevel} but there are ${T.levels.length} level steps`);
+  for (const mode of GIFT_MODES) {
+    try {
+      const g = giftInfo(T, mode);
+      if (!(g.exp > 0) || !(g.cost > 0)) err(`${L}: gift "${mode}" needs a positive exp and cost`);
+    } catch (e) {
+      err(`${L}: ${e.message}`);
+    }
+  }
+  if (!GIFT_MODES.includes(T.defaultMode)) err(`${L}: defaultMode "${T.defaultMode}" is not one of ${GIFT_MODES.join(", ")}`);
+  if (!(T.limits?.perCharacter >= 1) || !(T.limits?.total >= T.limits?.perCharacter)) err(`${L}: limits need perCharacter >= 1 and total >= perCharacter`);
+  if (!(T.resetHour >= 0 && T.resetHour <= 23)) err(`${L}: resetHour must be 0-23`);
+  const G = data.gifts;
+  const GL = "gifts.json";
+  for (const [slug, it] of Object.entries(G.items)) {
+    if (!it.name) err(`${GL}: item "${slug}" has no name`);
+    if (!T.gifts[it.rarity]) err(`${GL}: item "${slug}" has rarity "${it.rarity}", expected one of ${Object.keys(T.gifts).join(", ")}`);
+  }
+  for (const id of ids) {
+    const list = G.preferences[id];
+    if (!list?.length) err(`${GL}: no preferred gifts for "${id}"`);
+    for (const slug of list || []) if (!G.items[slug]) err(`${GL}: "${id}" prefers unknown gift "${slug}"`);
+    if (list && new Set(list).size !== list.length) err(`${GL}: "${id}" lists a gift twice`);
+  }
+  for (const id of Object.keys(G.preferences)) if (!data.characters.has(id)) err(`${GL}: preferences for unknown character "${id}"`);
+  for (const id of T.excluded || []) if (!data.characters.has(id)) err(`${L}: excluded character "${id}" does not exist`);
 }
 
 if (errors.length) {

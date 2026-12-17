@@ -1,0 +1,172 @@
+{
+  "items": {
+    "bunny-milk-sweets": {
+      "name": "Bunny Milk Sweets",
+      "rarity": "purple"
+    },
+    "gossip-magazine": {
+      "name": "Gossip Magazine",
+      "rarity": "purple"
+    },
+    "scientific-frontiers-the-compendium": {
+      "name": "Scientific Frontiers: The Compendium",
+      "rarity": "purple"
+    },
+    "hardy-foliage": {
+      "name": "Hardy Foliage",
+      "rarity": "purple"
+    },
+    "automaton-cat-doll": {
+      "name": "Automaton Cat Doll",
+      "rarity": "purple"
+    },
+    "vintage-records": {
+      "name": "Vintage Records",
+      "rarity": "purple"
+    },
+    "enamel-pocket-watch": {
+      "name": "Enamel Pocket Watch",
+      "rarity": "purple"
+    },
+    "fortuitous-amulet": {
+      "name": "Fortuitous Amulet",
+      "rarity": "purple"
+    },
+    "magicians-cards": {
+      "name": "Magician's Cards",
+      "rarity": "purple"
+    },
+    "silverium-terrarium": {
+      "name": "Silverium Terrarium",
+      "rarity": "gold"
+    },
+    "honey-gin": {
+      "name": "Honey Gin",
+      "rarity": "gold"
+    },
+    "limited-edition-lipstick": {
+      "name": "Limited-Edition Lipstick",
+      "rarity": "gold"
+    },
+    "pocket-silverium-calliper": {
+      "name": "Pocket Silverium Calliper",
+      "rarity": "gold"
+    },
+    "exotic-finery": {
+      "name": "Exotic Finery",
+      "rarity": "gold"
+    },
+    "small-weights-set": {
+      "name": "Small Weights Set",
+      "rarity": "gold"
+    },
+    "preserved-bouquet": {
+      "name": "Preserved Bouquet",
+      "rarity": "gold"
+    },
+    "key-intel": {
+      "name": "Key Intel",
+      "rarity": "gold"
+    },
+    "rare-tropical-fruit": {
+      "name": "Rare Tropical Fruit",
+      "rarity": "gold"
+    }
+  },
+  "preferences": {
+    "alf": [
+      "bunny-milk-sweets",
+      "silverium-terrarium",
+      "automaton-cat-doll"
+    ],
+    "argos": [
+      "honey-gin",
+      "gossip-magazine",
+      "vintage-records"
+    ],
+    "bentham": [
+      "key-intel",
+      "vintage-records",
+      "enamel-pocket-watch"
+    ],
+    "captain-kaboom": [
+      "bunny-milk-sweets",
+      "pocket-silverium-calliper",
+      "magicians-cards"
+    ],
+    "cinderella": [
+      "preserved-bouquet",
+      "scientific-frontiers-the-compendium",
+      "exotic-finery"
+    ],
+    "cordelia": [
+      "limited-edition-lipstick",
+      "exotic-finery",
+      "hardy-foliage"
+    ],
+    "cynthia-ii": [
+      "bunny-milk-sweets",
+      "automaton-cat-doll",
+      "rare-tropical-fruit"
+    ],
+    "feys": [
+      "gossip-magazine",
+      "limited-edition-lipstick",
+      "rare-tropical-fruit"
+    ],
+    "firtho": [
+      "silverium-terrarium",
+      "scientific-frontiers-the-compendium",
+      "enamel-pocket-watch"
+    ],
+    "gratia": [
+      "small-weights-set",
+      "gossip-magazine",
+      "fortuitous-amulet"
+    ],
+    "grimm": [
+      "gossip-magazine",
+      "exotic-finery",
+      "magicians-cards"
+    ],
+    "gucia": [
+      "pocket-silverium-calliper",
+      "silverium-terrarium",
+      "hardy-foliage"
+    ],
+    "lorin": [
+      "honey-gin",
+      "key-intel",
+      "automaton-cat-doll"
+    ],
+    "morgane": [
+      "preserved-bouquet",
+      "limited-edition-lipstick",
+      "vintage-records"
+    ],
+    "red-rose": [
+      "honey-gin",
+      "limited-edition-lipstick",
+      "hardy-foliage"
+    ],
+    "rex": [
+      "small-weights-set",
+      "enamel-pocket-watch"
+    ],
+    "skink": [
+      "key-intel",
+      "vintage-records",
+      "magicians-cards"
+    ],
+    "susan": [
+      "small-weights-set",
+      "automaton-cat-doll",
+      "rare-tropical-fruit"
+    ],
+    "tinsley": [
+      "bunny-milk-sweets",
+      "pocket-silverium-calliper",
+      "scientific-frontiers-the-compendium"
+    ]
+  }
+}

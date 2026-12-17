@@ -1,0 +1,23 @@
+{
+  "maxLevel": 10,
+  "levels": [
+    { "from": 1, "to": 2, "exp": 300 },
+    { "from": 2, "to": 3, "exp": 500 },
+    { "from": 3, "to": 4, "exp": 800 },
+    { "from": 4, "to": 5, "exp": 1200 },
+    { "from": 5, "to": 6, "exp": 1500 },
+    { "from": 6, "to": 7, "exp": 1800 },
+    { "from": 7, "to": 8, "exp": 2000 },
+    { "from": 8, "to": 9, "exp": 2500 },
+    { "from": 9, "to": 10, "exp": 3000 }
+  ],
+  "gifts": {
+    "purple": { "name": "Purple", "rarity": 4, "exp": 100, "cost": 2000 },
+    "gold": { "name": "Gold", "rarity": 5, "exp": 200, "cost": 10000 }
+  },
+  "preferredMultiplier": 2,
+  "defaultMode": "preferred-purple",
+  "limits": { "perCharacter": 3, "total": 12 },
+  "resetHour": 5,
+  "excluded": ["detective"]
+}

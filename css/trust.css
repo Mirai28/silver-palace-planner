@@ -1,0 +1,143 @@
+/* Gifts tab (Trust tracker). Uses the tokens from tokens.css. */
+.trust-daily {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.trust-daily strong { color: var(--text); font-size: 15px; }
+.trust-daily-bar { flex: 1; min-width: 60px; }
+.trust-reset { font-size: 12px; white-space: nowrap; }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* summaries */
+.trust-summary-bar {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.trust-summary-bar span { color: var(--text); font-weight: 600; }
+.trust-summary-bar span.over { color: var(--danger); }
+/* cards */
+.trust-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.trust-card {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s;
+}
+.trust-card.maxed { opacity: 0.6; }
+.trust-card.prioritized { border-color: var(--accent); }
+.trust-card[data-priority-drag] { cursor: grab; touch-action: none; user-select: none; }
+.trust-card img { pointer-events: none; -webkit-user-drag: none; }
+/* the real card stays in the grid as a dimmed slot while you hold a floating copy */
+.trust-card.drag-placeholder { opacity: 0.3; border-style: dashed; border-color: var(--text-muted); }
+.trust-card.trust-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  margin: 0;
+  pointer-events: none;
+  border-color: var(--accent);
+  opacity: 1;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(200, 169, 110, 0.4);
+}
+body.trust-dragging,
+body.trust-dragging * { cursor: grabbing !important; user-select: none; }
+.trust-card-head { display: flex; align-items: center; gap: 8px; }
+.trust-avatar { width: 44px; height: 44px; flex-shrink: 0; background: var(--border2); overflow: hidden; }
+.trust-avatar img, .trust-avatar .img-fb { width: 100%; height: 100%; object-fit: cover; display: flex; align-items: center; justify-content: center; }
+.trust-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trust-level { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.trust-icon-btn, .trust-step-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 7px;
+  line-height: 1.2;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.trust-step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.trust-icon-btn:hover, .trust-step-btn:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+.trust-star { padding: 7px 10px; flex-shrink: 0; }
+.trust-star.active { border-color: var(--accent); color: var(--accent); background: rgba(200, 169, 110, 0.1); }
+.trust-step-btn { width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.trust-bar-block { display: flex; flex-direction: column; gap: 5px; }
+.trust-bar-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.trust-bar { height: 7px; background: var(--border2); overflow: hidden; }
+.trust-bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+.trust-proj { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.trust-proj span { color: var(--text); font-weight: 600; }
+.trust-stepper-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-dim); }
+.trust-stepper { display: flex; align-items: center; gap: 6px; }
+.trust-step-count { min-width: 14px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.trust-actions { display: flex; align-items: center; gap: 8px; }
+.trust-gift-btns { display: flex; gap: 8px; }
+.trust-gift-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.trust-gift-name { display: block; font-weight: 600; color: var(--text); }
+.trust-gift-btn small { display: block; margin-top: 2px; font-size: 12px; color: var(--text-dim); }
+.trust-gift-btn:hover { border-color: var(--accent); }
+.trust-gift-btn.selected { border-color: var(--accent); background: rgba(200, 169, 110, 0.1); }
+.trust-gift-btn.selected .trust-gift-name { color: var(--accent); }
+.trust-give-btn {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.trust-give-btn small { display: block; font-size: 12px; color: var(--text-dim); }
+.trust-give-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: rgba(200, 169, 110, 0.1); }
+.trust-give-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.trust-pips { display: flex; gap: 4px; flex-shrink: 0; }
+.trust-pip { width: 9px; height: 9px; background: var(--border2); }
+.trust-pip.used { background: var(--accent); }
+
+/* edit modal */
+.trust-edit { display: flex; flex-direction: column; gap: 14px; }
+.trust-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-dim); }
+.trust-edit .level-select { text-align: left; }
+.trust-edit-exp { display: flex; align-items: center; gap: 8px; }
+.trust-edit-exp .text-input { width: 110px; }
+
+@media (max-width: 640px) {
+  .trust-daily { flex-wrap: wrap; }
+}

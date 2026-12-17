@@ -9,6 +9,7 @@ data/**/*.json ─► core/data.js (fetchReader, loadData, slot resolution)
  inventory ──────► core/fulfillment.js ──► per-item rows (need/have/short/craft)
                     ▲ uses tiers.js (3:1 crafting solver), farm.js (stamina estimate)
 
+core/trust.js  Gifts tab logic (levels, daily limits, projections); state lives in state.trust
 core/state.js  localStorage + export/import      js/ui/*  render strings → panels
                (on load/import, needs.js repairState fits saved plans to the data; bump STATE_VERSION when a data change moves saved levels)
 js/main.js     boot, tabs, delegated events

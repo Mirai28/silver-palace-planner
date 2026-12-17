@@ -10,6 +10,10 @@ Static site. No build step, no dependencies, no backend. Your roster and invento
 
 This project was built entirely using Claude. Code, documentation and data handling may contain mistakes, so check important numbers in game. Bug reports and fixes are welcome.
 
+## Gifts tab
+
+Tracks each companion's Trust: set where they are and a target level, pick the gift type, and log gifts as you give them. It enforces the daily limits (3 per companion, 12 in total, so only four companions can get all three, reset at 05:00 local time), shows gifts, days and Antique Coins to the target, and has a priority list with Quick Gift and Undo.
+
 ## Farm estimates
 
 Each dungeon card shows runs, stamina and time, for example `x25 | 750 stamina | 4 days`.

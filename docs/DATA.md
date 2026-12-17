@@ -12,6 +12,8 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 | `rules/progression.json` | Level cap, ascension levels, exp curves per rarity, exp items |
 | `rules/character-costs.json` | Cost templates by rarity: ascension, active/passive skill steps, stat nodes (one cost list per node) |
 | `rules/motive-costs.json` | Ascension template by rarity (last step = key item) |
+| `gifts.json` | Gift items (name, `purple`/`gold`) and each companion's preferred gifts (shown on the Gifts tab) |
+| `rules/trust.json` | Gifts tab: Trust level EXP table, gift EXP and Antique Coin prices, daily limits, reset hour, characters without Trust |
 | `characters/<id>.json` + `index.json` | One file per character |
 | `motives/<id>.json` + `index.json` | One file per motive |
 
@@ -45,6 +47,20 @@ Optional `costs: { ascension, skills: {<skillId>: steps}, nodes }` replaces the 
 "role-victim": { "name": "Victim Materials", "craftRatio": 3, "tiers": ["victims-instinct", "victims-insight", …] }
 ```
 Tiers are listed lowest → highest. Crafting only goes up.
+
+## Trust / gifts (`rules/trust.json`)
+```jsonc
+{ "levels": [{ "from": 1, "to": 2, "exp": 300 }, …],       // EXP per level step, Lv 1 → maxLevel
+  "gifts": { "purple": { "name": "Purple", "rarity": 4, "exp": 100, "cost": 2000 }, "gold": { … } },
+  "preferredMultiplier": 2,                                 // a preferred gift gives this many times the EXP
+  "defaultMode": "preferred-purple",
+  "limits": { "perCharacter": 3, "total": 12 },             // gifts per companion / across everyone, per day
+  "resetHour": 5,                                           // local hour the daily counters roll over
+  "excluded": ["detective"] }                               // characters that have no Trust
+```
+Gift modes are fixed in code: `preferred-purple`, `preferred-gold`, `purple`, `gold`. `gifts.json` lists each companion's preferred gifts for display; the tracker does not infer the gift type from them, so the player picks the mode per character. Standard gifts are purple and premium gifts are gold. Dates / Silvernia Ramble outings use a separate Action Point allowance and are not tracked.
+
+The coin prices are derived from the guide's own figures (5 preferred purple = 10,000 coins; gold costs 5x purple). `resetHour` is an assumption copied from the other planner: confirm it in game.
 
 ## What is verified
 

@@ -20,11 +20,13 @@ import { renderInventory } from "./ui/inventory.js";
 import { goTo, nav, onSwitch } from "./ui/nav.js";
 import { wireRosterDrag } from "./ui/roster-drag.js";
 import { renderSummary } from "./ui/summary.js";
+import { renderTrust, trustActions, wireTrust } from "./ui/trust.js";
 
 const TABS = [
   { id: "summary", label: "Summary", render: renderSummary },
   { id: "inventory", label: "Inventory", render: renderInventory },
   { id: "entity", label: "Character / Motive", render: (p) => (nav.entryId ? renderEditor(p) : renderBrowser(p)) },
+  { id: "trust", label: "Gifts", render: renderTrust },
   { id: "data", label: "Data", render: renderDataPanel },
 ];
 
@@ -167,6 +169,7 @@ const actions = {
       s.roster = s.roster.filter((e) => e.id !== id);
     });
   },
+  ...trustActions,
   ...dataActions,
 };
 
@@ -179,6 +182,7 @@ function wireEvents() {
     }
   });
   delegate(document, "click", actions);
+  wireTrust();
 
   // right-click a roster card = its include/exclude button
   document.addEventListener("contextmenu", (ev) => {

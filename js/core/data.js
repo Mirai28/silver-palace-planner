@@ -30,13 +30,15 @@ function fetchReader(base = "data") {
  * modules take as an argument.
  */
 async function loadData(readJson) {
-  const [materials, dungeons, sections, progression, charRules, motiveRules, charIndex, motiveIndex] = await Promise.all([
+  const [materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, charIndex, motiveIndex] = await Promise.all([
     readJson("materials"),
     readJson("dungeons"),
     readJson("sections"),
     readJson("rules/progression"),
     readJson("rules/character-costs"),
     readJson("rules/motive-costs"),
+    readJson("rules/trust"),
+    readJson("gifts"),
     readJson("characters/index"),
     readJson("motives/index"),
   ]);
@@ -46,11 +48,11 @@ async function loadData(readJson) {
     Promise.all(motiveIndex.map((id) => readJson(`motives/${id}`))),
   ]);
 
-  return buildData({ materials, dungeons, sections, progression, charRules, motiveRules, characterList, motiveList });
+  return buildData({ materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList });
 }
 
 /** Pure: assemble lookups from already-parsed JSON. Exported for tests. */
-function buildData({ materials, dungeons, sections, progression, charRules, motiveRules, characterList, motiveList }) {
+function buildData({ materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList }) {
   const items = materials.items;
   const groups = materials.groups;
 
@@ -76,6 +78,8 @@ function buildData({ materials, dungeons, sections, progression, charRules, moti
     sections,
     progression,
     rules: { character: charRules, motive: motiveRules },
+    trust,
+    gifts,
     characters: new Map(characterList.map((c) => [c.id, c])),
     motives: new Map(motiveList.map((m) => [m.id, m])),
   };
