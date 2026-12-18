@@ -4,6 +4,7 @@
  *
  * Sections and their order come from data/sections.json. Within a section,
  * items are bucketed by material group (all tiers together) or by kind.
+ * Tiered groups and exp items are shown highest tier first.
  */
 
 import { bestFarm, bucketDeficit, bucketsFor, daysToFinish } from "../core/farm.js";
@@ -50,6 +51,12 @@ function whoNeeds(who, bucket) {
     .join("");
 }
 
+/** Slugs of a bucket in display order: tier groups and exp items run high to low, everything else keeps its order. */
+function displaySlugs(bucket) {
+  const tiered = bucket.group || bucket.slugs.some((s) => ctx.data.items[s]?.kind.startsWith("exp-"));
+  return tiered ? [...bucket.slugs].reverse() : bucket.slugs;
+}
+
 /**
  * @param {Record<string,number>} needs
  * @param {Record<string,object>} rows   from fulfil()
@@ -60,7 +67,7 @@ function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", w
   for (const section of ctx.data.sections) {
     const cards = bucketsFor(section, needs, ctx.data)
       .map((b) => {
-        const grid = b.slugs.map((s) => matCard(s, rows[s] || { need: 0 })).join("");
+        const grid = displaySlugs(b).map((s) => matCard(s, rows[s] || { need: 0 })).join("");
         const f = farm ? farmLine(b, rows) : null;
         // one item per bucket with no farm hint: the card already shows the item name, so skip the outer card
         if (section.perItem && !f?.dungeon) return grid;

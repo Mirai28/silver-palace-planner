@@ -87,9 +87,9 @@ function buildData({ materials, dungeons, sections, progression, charRules, moti
 
 /**
  * Comparator for item slugs inside one UI section (Summary and Inventory share it).
- * Order: tier groups in materials.json order (low tier first), then by the section's kind
- * order (Ounce, character exp, motive exp; special before keys), then exp items in
- * progression order or single-item sections low to high rarity, then by name.
+ * Order: tier groups in materials.json order, with the highest tier first inside each group,
+ * then by the section's kind order (Ounce, character exp, motive exp; special before keys),
+ * then exp items biggest first or single-item sections high to low rarity, then by name.
  */
 function compareItems(section, data) {
   const groupOrder = Object.keys(data.groups);
@@ -106,8 +106,8 @@ function compareItems(section, data) {
     const B = data.items[b];
     const byKind = section.kinds.indexOf(A.kind) - section.kinds.indexOf(B.kind);
     const exp = A.kind.startsWith("exp-") && A.kind === B.kind;
-    const byTier = exp ? expIndex(a, A.kind) - expIndex(b, B.kind) : section.perItem ? A.rarity - B.rarity : 0;
-    return ga - gb || ta - tb || byKind || byTier || A.name.localeCompare(B.name);
+    const byTier = exp ? expIndex(b, B.kind) - expIndex(a, A.kind) : section.perItem ? B.rarity - A.rarity : 0;
+    return ga - gb || tb - ta || byKind || byTier || A.name.localeCompare(B.name);
   };
 }
 

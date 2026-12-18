@@ -51,22 +51,27 @@ test("sections: every item is shown in exactly one section", () => {
 
 /* ---------- ordering ---------- */
 
-test("order: Special Materials lists Twin Argent Strands, then keys by rarity (Bronze, Silver, Gold)", () => {
+test("order: Special Materials lists Twin Argent Strands, then keys by rarity (Gold, Silver, Bronze)", () => {
   const slugs = ["gold-key-of-enlightenment", "twin-argent-strands", "silver-key-of-perception", "bronze-key-of-acquaintance"];
-  assert.deepEqual(sortedIn("special", slugs), ["twin-argent-strands", "bronze-key-of-acquaintance", "silver-key-of-perception", "gold-key-of-enlightenment"]);
+  assert.deepEqual(sortedIn("special", slugs), ["twin-argent-strands", "gold-key-of-enlightenment", "silver-key-of-perception", "bronze-key-of-acquaintance"]);
 });
 
-test("order: Ounce first, then character exp, then motive exp (each in progression order)", () => {
+test("order: Ounce first, then character exp, then motive exp (each biggest first)", () => {
   const p = data.progression;
-  const expected = ["ounce", ...p.characterExpItems.map((e) => e.item), ...p.motiveExpItems.map((e) => e.item)];
+  const expected = ["ounce", ...p.characterExpItems.map((e) => e.item).reverse(), ...p.motiveExpItems.map((e) => e.item).reverse()];
   const shuffled = [...expected].reverse();
   assert.deepEqual(sortedIn("currency", shuffled), expected);
+});
+
+test("order: tier groups run highest tier first", () => {
+  const g = data.groups["role-guardian"];
+  assert.deepEqual(sortedIn("role", [...g.tiers]), [...g.tiers].reverse());
 });
 
 test("bucketsFor: keys and Twin Argent Strands share a section; weekly items get their own", () => {
   const needs = { "gold-key-of-enlightenment": 1, "twin-argent-strands": 2, "bronze-key-of-acquaintance": 1, "everburning-chainsword": 1 };
   const special = bucketsFor(section("special"), needs, data).map((b) => b.slug);
-  assert.deepEqual(special, ["twin-argent-strands", "bronze-key-of-acquaintance", "gold-key-of-enlightenment"]);
+  assert.deepEqual(special, ["twin-argent-strands", "gold-key-of-enlightenment", "bronze-key-of-acquaintance"]);
   assert.deepEqual(
     bucketsFor(section("weekly"), needs, data).map((b) => b.slug),
     ["everburning-chainsword"],
