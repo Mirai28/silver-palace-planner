@@ -78,6 +78,8 @@ body.trust-dragging * { cursor: grabbing !important; user-select: none; }
 .trust-step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .trust-icon-btn:hover, .trust-step-btn:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
 .trust-star { padding: 7px 10px; flex-shrink: 0; }
+.trust-date-btn { padding: 7px 10px; flex-shrink: 0; }
+.trust-date-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .trust-star.active { border-color: var(--accent); color: var(--accent); background: rgba(200, 169, 110, 0.1); }
 .trust-step-btn { width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .trust-bar-block { display: flex; flex-direction: column; gap: 5px; }

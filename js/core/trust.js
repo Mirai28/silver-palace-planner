@@ -7,15 +7,17 @@
  * UI saves it through state.update.
  *
  * Differences from a plain "affection" tracker: gifts give a flat amount (no level bonus),
- * "preferred" doubles it, and dates / outings are not tracked (they use a separate Action
- * Point allowance in the game).
+ * "preferred" doubles it, and outings are not tracked (they use a separate Action Point
+ * allowance in the game). Dates are tracked only as a daily count shared by everyone
+ * (`rules.dates`) plus a flat amount of Trust EXP; they cost no Antique Coins and are not part
+ * of the projections.
  */
 
 /** Gift choices, in the order the UI lists them. `preferred-` doubles the EXP of that rarity. */
 const GIFT_MODES = ["preferred-purple", "preferred-gold", "purple", "gold"];
 
 function freshTrust() {
-  return { chars: {}, priority: [], log: [], totalGiven: 0, totalDate: null };
+  return { chars: {}, priority: [], log: [], totalGiven: 0, totalDates: 0, totalDate: null };
 }
 
 /* ---------------- levels ---------------- */
@@ -141,10 +143,12 @@ function normalizeTrust(trust, rules, ids, now = Date.now()) {
 
   if (trust.totalDate !== day) {
     trust.totalGiven = 0;
+    trust.totalDates = 0;
     trust.totalDate = day;
     trust.log = [];
   }
   trust.totalGiven = clampInt(trust.totalGiven, 0, rules.limits.total, 0);
+  trust.totalDates = clampInt(trust.totalDates, 0, rules.dates?.total ?? 0, 0);
 
   const known = new Set(ids);
   for (const id of Object.keys(trust.chars)) if (!known.has(id)) delete trust.chars[id];
@@ -197,16 +201,38 @@ function giveGift(trust, rules, id, now = Date.now()) {
   return entry;
 }
 
-/** Undo today's most recent gift. Returns the undone entry, or null. */
+/** Why `id` can't go on a date right now: "reached" | "date-limit", or null if it can. Dates are limited per day across everyone, not per companion. */
+function dateBlock(trust, rules, id) {
+  const c = trust.chars[id];
+  if (c.exp >= totalToLevel(rules, c.target)) return "reached";
+  if (trust.totalDates >= rules.dates.total) return "date-limit";
+  return null;
+}
+
+/** Take `id` on a date: flat Trust EXP, one of the day's shared dates. Returns the log entry, or null if blocked. */
+function giveDate(trust, rules, id, now = Date.now()) {
+  normalizeTrust(trust, rules, Object.keys(trust.chars), now);
+  const c = trust.chars[id];
+  if (!c || dateBlock(trust, rules, id)) return null;
+  c.exp += rules.dates.exp;
+  trust.totalDates += 1;
+  const entry = { id, kind: "date", exp: rules.dates.exp, cost: 0, ts: now };
+  trust.log.push(entry);
+  return entry;
+}
+
+/** Undo today's most recent gift or date. Returns the undone entry, or null. */
 function undoGift(trust) {
   const last = trust.log.pop();
   if (!last) return null;
   const c = trust.chars[last.id];
+  const isDate = last.kind === "date";
   if (c) {
     c.exp = Math.max(0, c.exp - last.exp);
-    c.given = Math.max(0, c.given - 1);
+    if (!isDate) c.given = Math.max(0, c.given - 1);
   }
-  trust.totalGiven = Math.max(0, trust.totalGiven - 1);
+  if (isDate) trust.totalDates = Math.max(0, trust.totalDates - 1);
+  else trust.totalGiven = Math.max(0, trust.totalGiven - 1);
   return last;
 }
 
@@ -351,6 +377,8 @@ export {
   normalizeTrust,
   giftBlock,
   giveGift,
+  dateBlock,
+  giveDate,
   undoGift,
   quickGift,
   setTrust,

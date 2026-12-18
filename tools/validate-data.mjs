@@ -144,6 +144,7 @@ for (const m of data.motives.values()) {
   }
   if (!GIFT_MODES.includes(T.defaultMode)) err(`${L}: defaultMode "${T.defaultMode}" is not one of ${GIFT_MODES.join(", ")}`);
   if (!(T.limits?.perCharacter >= 1) || !(T.limits?.total >= T.limits?.perCharacter)) err(`${L}: limits need perCharacter >= 1 and total >= perCharacter`);
+  if (!(T.dates?.exp > 0) || !(T.dates?.total >= 1)) err(`${L}: dates need a positive exp and a total of at least 1`);
   if (!(T.resetHour >= 0 && T.resetHour <= 23)) err(`${L}: resetHour must be 0-23`);
   const G = data.gifts;
   const GL = "gifts.json";

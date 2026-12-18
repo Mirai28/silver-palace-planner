@@ -5,6 +5,7 @@ import {
   freshTrust,
   gameDay,
   giftInfo,
+  giveDate,
   giveGift,
   levelOf,
   levelProgress,
@@ -150,6 +151,45 @@ test("trust: undo takes back the last gift", () => {
   undoGift(t);
   assert.equal(undoGift(t), null);
   assert.equal(t.totalGiven, 0);
+});
+
+test("trust: dates give flat EXP, two a day shared by everyone", () => {
+  const t = setup();
+  assert.equal(giveDate(t, rules, ids[0], NOON).exp, 30);
+  assert.ok(giveDate(t, rules, ids[1], NOON)); // a different companion, same day
+  assert.equal(giveDate(t, rules, ids[2], NOON), null);
+  assert.equal(giveDate(t, rules, ids[0], NOON), null);
+  assert.equal(t.totalDates, 2);
+  assert.equal(t.chars[ids[0]].exp, 30);
+  assert.equal(t.chars[ids[1]].exp, 30);
+  assert.equal(t.totalGiven, 0); // dates don't use up gifts
+  assert.equal(t.chars[ids[0]].given, 0);
+});
+
+test("trust: undo takes back a date and frees its slot, leaving gifts alone", () => {
+  const t = setup();
+  giveGift(t, rules, ids[0], NOON);
+  giveDate(t, rules, ids[0], NOON);
+  const undone = undoGift(t);
+  assert.equal(undone.kind, "date");
+  assert.equal(t.totalDates, 0);
+  assert.equal(t.totalGiven, 1);
+  assert.equal(t.chars[ids[0]].given, 1);
+  assert.equal(t.chars[ids[0]].exp, 200); // only the gift remains
+  assert.ok(giveDate(t, rules, ids[1], NOON));
+});
+
+test("trust: dates reset at the reset hour and stop at the target level", () => {
+  const t = setup();
+  giveDate(t, rules, ids[0], NOON);
+  giveDate(t, rules, ids[0], NOON);
+  normalizeTrust(t, rules, ids, new Date(2026, 11, 18, rules.resetHour, 0).getTime());
+  assert.equal(t.totalDates, 0);
+  assert.equal(t.chars[ids[0]].exp, 60); // EXP is kept
+  t.chars[ids[1]].target = 2;
+  t.chars[ids[1]].exp = 290;
+  assert.ok(giveDate(t, rules, ids[1], NOON + 86400000)); // reaches 320
+  assert.equal(giveDate(t, rules, ids[1], NOON + 86400000), null);
 });
 
 test("trust: quick gift serves priority characters in order, within the limits", () => {

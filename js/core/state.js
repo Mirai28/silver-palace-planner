@@ -8,7 +8,7 @@
  *   inventory: { [itemSlug]: number },
  *   nextId:    number,
  *   collapsed: string[]   // ids of collapsed sections
- *   trust:     { chars, priority, log, totalGiven, totalDate }   // gift tracker, see core/trust.js
+ *   trust:     { chars, priority, log, totalGiven, totalDates, totalDate }   // gift tracker, see core/trust.js
  * }
  *
  * Change the shape? Bump STATE_VERSION and add a step to `migrate`.

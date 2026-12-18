@@ -5,8 +5,10 @@
  */
 import * as store from "../core/state.js";
 import {
+  dateBlock,
   giftBlock,
   giftInfo,
+  giveDate,
   giveGift,
   levelProgress,
   normalizeTrust,
@@ -35,6 +37,7 @@ const BLOCK_TEXT = {
   reached: "Target level reached",
   "char-limit": "This companion has reached today's gift limit",
   "total-limit": "Today's gift limit across all companions is used up",
+  "date-limit": "Today's dates are used up",
 };
 
 /** Keep the saved tracker in step with the data and the game day. Called before every draw. */
@@ -65,6 +68,7 @@ function card(id, { priority }, { rules, trust }) {
   const isPriority = trust.priority.some((p) => p.id === id);
   const gift = giftInfo(rules, c.mode);
   const block = giftBlock(trust, rules, id);
+  const dateBlocked = dateBlock(trust, rules, id);
   const limit = rules.limits.perCharacter;
 
   const pips = Array.from({ length: limit }, (_, i) => `<span class="trust-pip ${i < c.given ? "used" : ""}"></span>`).join("");
@@ -121,6 +125,7 @@ function card(id, { priority }, { rules, trust }) {
     ${stepper}
     <div class="trust-actions">
       <button class="trust-give-btn" data-action="trust-gift" data-id="${esc(id)}" ${block ? `disabled title="${esc(BLOCK_TEXT[block])}"` : ""}>${giftLabel}</button>
+      ${priority ? `<button class="trust-icon-btn trust-date-btn" data-action="trust-date" data-id="${esc(id)}" ${dateBlocked ? `disabled title="${esc(BLOCK_TEXT[dateBlocked])}"` : `title="+${fmt(rules.dates.exp)} Trust EXP (${rules.dates.total} dates a day across all companions)"`}>Date</button>` : ""}
       <span class="trust-pips" title="Gifts given today">${pips}</span>
       <button class="trust-icon-btn trust-star ${isPriority ? "active" : ""}" data-action="trust-star" data-id="${esc(id)}" title="${isPriority ? "Remove from priority" : "Add to priority"}" aria-label="Toggle priority">★</button>
     </div>
@@ -151,6 +156,7 @@ function renderTrust(panel) {
   <div class="trust-daily">
     <span>Daily gifts: <strong>${trust.totalGiven} / ${total}</strong></span>
     <div class="trust-bar trust-daily-bar"><div class="trust-bar-fill" style="width:${Math.round((trust.totalGiven / total) * 100)}%"></div></div>
+    <span>Daily dates: <strong>${trust.totalDates} / ${rules.dates.total}</strong></span>
     <span class="muted trust-reset" title="Gift counters reset at this local time">Resets ${String(rules.resetHour).padStart(2, "0")}:00</span>
     <button class="btn btn-primary" data-action="trust-quick" ${!trust.priority.length || trust.totalGiven >= total ? "disabled" : ""}>Quick Gift</button>
     <button class="btn" data-action="trust-undo" ${trust.log.length ? "" : "disabled"}>↩ Undo</button>
@@ -328,6 +334,10 @@ const trustActions = {
   "trust-gift"(el) {
     const { rules } = sync();
     store.update((s) => giveGift(s.trust, rules, el.dataset.id));
+  },
+  "trust-date"(el) {
+    const { rules } = sync();
+    store.update((s) => giveDate(s.trust, rules, el.dataset.id));
   },
   "trust-mode"(el) {
     const { id, mode } = el.dataset;

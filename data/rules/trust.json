@@ -18,6 +18,7 @@
   "preferredMultiplier": 2,
   "defaultMode": "preferred-purple",
   "limits": { "perCharacter": 3, "total": 12 },
+  "dates": { "exp": 30, "total": 2 },
   "resetHour": 5,
   "excluded": ["detective"]
 }
