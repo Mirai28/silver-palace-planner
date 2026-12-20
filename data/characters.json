@@ -1,0 +1,1822 @@
+[
+  {
+    "id": "cinderella",
+    "gameId": 1501,
+    "name": "Cinderella",
+    "title": "Cinderella",
+    "role": "outlaw",
+    "element": "ignis",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-metal-blooded-claw",
+      "regional": "golden-bough-mistletoe",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Double-Quenched Blade",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Re-Smelt",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Carriage of Conflagration",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Thermal Contact",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Thermal Rampage",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "CRIT Rate",
+        "value": 3.6
+      },
+      {
+        "stat": "CRIT Rate",
+        "value": 3.6
+      }
+    ]
+  },
+  {
+    "id": "cynthia-ii",
+    "gameId": 1505,
+    "name": "Cynthia II",
+    "title": "Luna's Scion",
+    "role": "witness",
+    "element": "alba",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-maid-name-tag",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Plushie Vassals",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Cakeball's Frolic",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Crescent Boon",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Golden Bough's Present",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Toast's Lament",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "detective",
+    "gameId": 1001,
+    "name": "Detective",
+    "title": "Hugin / Munin",
+    "role": "hero",
+    "element": "gravitas",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-metal-blooded-claw",
+      "regional": "golden-bough-mistletoe",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Double-Edged Sword: Truth & Deceit",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Raven Slayer",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "\"One-Half\" of a Retaliation",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Thus Spake the Raven",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Occam's Razor",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Gravitas DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Gravitas DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Gravitas DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Gravitas DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Gravitas DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "CRIT Rate",
+        "value": 3.6
+      },
+      {
+        "stat": "CRIT Rate",
+        "value": 3.6
+      }
+    ]
+  },
+  {
+    "id": "gratia",
+    "gameId": 1502,
+    "name": "Gratia",
+    "title": "Knight",
+    "role": "guardian",
+    "element": "glacies",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-chains",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Blunted Blade",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Flowing Shield",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Spear of Glory",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Severe Deterrent",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Silverium Blessing",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "morgane",
+    "gameId": 1507,
+    "name": "Morgane",
+    "title": "Gravekeeper",
+    "role": "victim",
+    "element": "ferrugo",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-maid-name-tag",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Drifting Blossoms, Entwining Vines",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Reality Revealed",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "The End Draws Nigh",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Soul Projection",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Mind in Flood",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "red-rose",
+    "gameId": 1504,
+    "name": "Red Rose",
+    "title": "Dancer",
+    "role": "saviour",
+    "element": "ignis",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-maid-name-tag",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Akimbo Overture",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "War of the Roses",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Grand Finale",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Epic Debut",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Onstage Preparation",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "rex",
+    "gameId": 1503,
+    "name": "Rex",
+    "title": "Superintendent",
+    "role": "hero",
+    "element": "fulmen",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-metal-blooded-claw",
+      "regional": "golden-bough-mistletoe",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Composite Club",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Adaptive Rule",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Thunderous Judgement",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Exemplar Enforcer",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Righteous Spirit",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      }
+    ]
+  },
+  {
+    "id": "tinsley",
+    "gameId": 1509,
+    "name": "Tinsley",
+    "title": "Star Student",
+    "role": "guardian",
+    "element": "alba",
+    "rarity": 5,
+    "materials": {
+      "enemy": "enemy-signal-receiver",
+      "regional": "recyclable-whitesand",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Mechanised Axe",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Parameter Adjustment",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Recalibration",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Ultra-Efficient Design",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Collected Findings",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Alba DMG Bonus",
+        "value": 4.0
+      },
+      {
+        "stat": "Alba DMG Bonus",
+        "value": 4.0
+      }
+    ]
+  },
+  {
+    "id": "alf",
+    "gameId": 1004,
+    "name": "Alf",
+    "title": "Maid",
+    "role": "hero",
+    "element": "ignis",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-metal-blooded-claw",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Novice Shotgun",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Zeroth Shell",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Flare of Enlightenment",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Dustproof Magazine",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Maid in Training",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      }
+    ]
+  },
+  {
+    "id": "argos",
+    "gameId": 1007,
+    "name": "Argos",
+    "title": "Bartender",
+    "role": "witness",
+    "element": "glacies",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-power-core",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Cane and Spirits",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Celebratory Champagne",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "The Eye of Argos",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Screwdriver",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Bartending Insight",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "bentham",
+    "gameId": 1008,
+    "name": "Bentham",
+    "title": "Secretary",
+    "role": "outlaw",
+    "element": "glacies",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-metal-blooded-claw",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Hidden Blade",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Spot Check",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Unflinching Order",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Emergency Meeting",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Set Schedule",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Glacies DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Glacies DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Glacies DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Glacies DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Glacies DMG Bonus",
+        "value": 2.0
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      },
+      {
+        "stat": "Resonance CRIT",
+        "value": 3.6
+      }
+    ]
+  },
+  {
+    "id": "captain-kaboom",
+    "gameId": 1009,
+    "name": "Captain Kaboom",
+    "title": "Technician",
+    "role": "saviour",
+    "element": "radiatio",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-chains",
+      "regional": "recyclable-whitesand",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Maintenance Calliper",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Captain's Ambush",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Explosive Bear",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Maintenance Support",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Repair Toolbox",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Radiatio DMG Bonus",
+        "value": 4.0
+      },
+      {
+        "stat": "Radiatio DMG Bonus",
+        "value": 4.0
+      }
+    ]
+  },
+  {
+    "id": "cordelia",
+    "gameId": 1011,
+    "name": "Cordelia",
+    "title": "Delinquent",
+    "role": "victim",
+    "element": "ignis",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-signal-receiver",
+      "regional": "recyclable-whitesand",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Comic-Style Chainsaw",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Lesson Served",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Operation Mischief",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Break Time",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Hatching Schemes",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 4.0
+      },
+      {
+        "stat": "Ignis DMG Bonus",
+        "value": 4.0
+      }
+    ]
+  },
+  {
+    "id": "feys",
+    "gameId": 1014,
+    "name": "Feys",
+    "title": "Host",
+    "role": "guardian",
+    "element": "gravitas",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-chains",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Multi-Purpose Briefcase",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Sub-Maximum Effort",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "No More Slacking",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Temporary Effort",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Idle Time",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "DEF %",
+        "value": 1.6
+      },
+      {
+        "stat": "DEF %",
+        "value": 1.6
+      },
+      {
+        "stat": "DEF %",
+        "value": 1.6
+      },
+      {
+        "stat": "DEF %",
+        "value": 1.6
+      },
+      {
+        "stat": "DEF %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      },
+      {
+        "stat": "DEF %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "firtho",
+    "gameId": 1003,
+    "name": "Firtho",
+    "title": "Doctor",
+    "role": "guardian",
+    "element": "radiatio",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-chains",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Amputation Saw",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Second Heart",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Visage of Death",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Law of Exchange",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Pain Management",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Healing Bonus",
+        "value": 2.4
+      },
+      {
+        "stat": "Healing Bonus",
+        "value": 2.4
+      }
+    ]
+  },
+  {
+    "id": "grimm",
+    "gameId": 1005,
+    "name": "Grimm",
+    "title": "Journalist",
+    "role": "witness",
+    "element": "fulmen",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-maid-name-tag",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Compact Handgun",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Explosive Scoop",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Airborne Scoop",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Undercover Inquiry",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Live Recording",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "HP %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "gucia",
+    "gameId": 1016,
+    "name": "Gucia",
+    "title": "Apprentice",
+    "role": "saviour",
+    "element": "alba",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-power-core",
+      "regional": "can-conch",
+      "special": "embryo-in-a-bottle"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Sample Extractor Lamp",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Metaphysical Inquiry",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Unknown Species Detected",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Interdisciplinary",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Academite",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "lorin",
+    "gameId": 1006,
+    "name": "Lorin",
+    "title": "Chief Inspector",
+    "role": "guardian",
+    "element": "fulmen",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-signal-receiver",
+      "regional": "recyclable-whitesand",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Reflex Fist",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Strategic Retreat",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Non-Lethal Current",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Conflict Interception",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Judgemental Intuition",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break Exploit",
+        "value": 0.5
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Break DMG",
+        "value": 2.8
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 4.0
+      },
+      {
+        "stat": "Fulmen DMG Bonus",
+        "value": 4.0
+      }
+    ]
+  },
+  {
+    "id": "skink",
+    "gameId": 1010,
+    "name": "Skink",
+    "title": "Strategist",
+    "role": "outlaw",
+    "element": "radiatio",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-maid-name-tag",
+      "regional": "can-conch",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Umbral Edge",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Chilling Malice",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "From the Abyss",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Erasure",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Shadow Gaze",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      },
+      {
+        "stat": "HP %",
+        "value": 3.0
+      }
+    ]
+  },
+  {
+    "id": "susan",
+    "gameId": 1013,
+    "name": "Susan",
+    "title": "Messenger",
+    "role": "guardian",
+    "element": "gravitas",
+    "rarity": 4,
+    "materials": {
+      "enemy": "enemy-chains",
+      "regional": "ephemeral-electrified-core",
+      "special": "everburning-chainsword"
+    },
+    "skills": [
+      {
+        "id": "standard-attack",
+        "name": "Clockfeather Longbow",
+        "type": "Standard Attack"
+      },
+      {
+        "id": "skill",
+        "name": "Receipt Confirmed",
+        "type": "Skill"
+      },
+      {
+        "id": "ultimate",
+        "name": "Final Delivery",
+        "type": "Ultimate"
+      },
+      {
+        "id": "tactical-assault",
+        "name": "Urgent Delivery",
+        "type": "Tactical Assault"
+      },
+      {
+        "id": "passive-skill",
+        "name": "Map Marker",
+        "type": "Passive Skill"
+      }
+    ],
+    "nodes": [
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "ATK %",
+        "value": 1.6
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "Ultimate Charge Efficiency",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      },
+      {
+        "stat": "ATK %",
+        "value": 3.0
+      }
+    ]
+  }
+]

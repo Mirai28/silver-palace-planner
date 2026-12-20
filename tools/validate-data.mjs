@@ -5,13 +5,11 @@
  *     npm run validate
  *
  * It catches the mistakes that would otherwise only show up as a blank card
- * or a console error in the browser: a typo'd material slug, a character file
- * that is not listed in index.json, a role with no material group, etc.
+ * or a console error in the browser: a typo'd material slug, a duplicate character
+ * id, a role with no material group, etc.
  */
-import { readdir } from "node:fs/promises";
-import path from "node:path";
 import { readFile } from "node:fs/promises";
-import { DATA_DIR, nodeReader } from "../tests/helpers.mjs";
+import { nodeReader } from "../tests/helpers.mjs";
 import { ascensionTemplate, loadData, nodeTemplate, resolveCost, skillSteps } from "../js/core/data.js";
 import { GIFT_MODES, giftInfo, trustCharacters } from "../js/core/trust.js";
 
@@ -20,21 +18,16 @@ const err = (msg) => errors.push(msg);
 
 const read = nodeReader();
 
-async function filesIn(dir) {
-  return (await readdir(path.join(DATA_DIR, dir))).filter((f) => f.endsWith(".json") && f !== "index.json").map((f) => f.slice(0, -5));
+/** characters.json and motives.json are lists; every entry needs a unique id. */
+async function checkList(file) {
+  const list = await read(file);
+  if (!Array.isArray(list)) return err(`${file}.json must be a list`);
+  const ids = list.map((e) => e?.id);
+  for (const d of ids.filter((id, i) => ids.indexOf(id) !== i)) err(`${file}.json lists "${d}" twice`);
 }
 
-async function checkIndex(dir) {
-  const index = await read(`${dir}/index`);
-  const onDisk = await filesIn(dir);
-  for (const id of index) if (!onDisk.includes(id)) err(`${dir}/index.json lists "${id}" but ${dir}/${id}.json does not exist`);
-  for (const id of onDisk) if (!index.includes(id)) err(`${dir}/${id}.json exists but is not listed in ${dir}/index.json`);
-  const dupes = index.filter((id, i) => index.indexOf(id) !== i);
-  for (const d of dupes) err(`${dir}/index.json lists "${d}" twice`);
-}
-
-await checkIndex("characters");
-await checkIndex("motives");
+await checkList("characters");
+await checkList("motives");
 
 let data;
 try {
@@ -102,7 +95,7 @@ function tryResolve(label, lines, owner) {
 }
 
 for (const c of data.characters.values()) {
-  const L = `characters/${c.id}.json`;
+  const L = `characters.json "${c.id}"`;
   for (const f of ["id", "name", "role", "element", "rarity", "materials", "skills", "nodes"]) if (c[f] == null) err(`${L}: missing "${f}"`);
   if (!ROLES.has(c.role)) err(`${L}: role "${c.role}" is not one of ${[...ROLES].join(", ")}`);
   if (!ELEMENTS.has(c.element)) err(`${L}: element "${c.element}" has no concentrate group (${[...ELEMENTS].join(", ")})`);
@@ -118,7 +111,7 @@ for (const c of data.characters.values()) {
 }
 
 for (const m of data.motives.values()) {
-  const L = `motives/${m.id}.json`;
+  const L = `motives.json "${m.id}"`;
   for (const f of ["id", "name", "role", "rarity"]) if (m[f] == null) err(`${L}: missing "${f}"`);
   if (!ROLES.has(m.role)) err(`${L}: role "${m.role}" is not one of ${[...ROLES].join(", ")}`);
   if (!data.rules.motive[m.rarity]) err(`${L}: no cost template for rarity ${m.rarity}`);

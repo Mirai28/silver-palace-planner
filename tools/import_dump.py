@@ -380,7 +380,7 @@ def main():
             motive_dev.append((w["name"], len(t)))
 
     # ----------------------------------------------------------- write characters
-    char_index = []
+    characters = []
     for c in sorted(chars_raw, key=lambda x: (-x["rarity_stars"], x["name"], x["id"])):
         o = owners[c["id"]]
         cid = slugify(c["name"]) if sum(1 for x in chars_raw if x["name"] == c["name"]) == 1 else f"{slugify(c['name'])}-{slugify(c['title'])}"
@@ -402,12 +402,11 @@ def main():
         }
         if c["name"] in deviants:
             rec["costs"] = char_template(c)  # explicit override, see docs/DATA.md
-        dump(f"{out}/characters/{cid}.json", rec)
-        char_index.append(cid)
-    dump(f"{out}/characters/index.json", char_index)
+        characters.append(rec)
+    dump(f"{out}/characters.json", characters)
 
     # ------------------------------------------------------------ write motives
-    mot_index = []
+    motives = []
     for w in sorted(weps_raw, key=lambda x: (-x["rarity_stars"], x["role"], x["name"])):
         mid = slugify(w["name"])
         rec = {
@@ -421,9 +420,8 @@ def main():
         if t != motive_rules[str(w["rarity_stars"])]:
             # abstract() produced {"slot": ..} only for role groups; keep the explicit override
             rec["costs"] = {"ascension": t}
-        dump(f"{out}/motives/{mid}.json", rec)
-        mot_index.append(mid)
-    dump(f"{out}/motives/index.json", mot_index)
+        motives.append(rec)
+    dump(f"{out}/motives.json", motives)
 
     # ----------------------------------------------------------- rules / materials
     # key items are referenced by the motive template as concrete items already.
@@ -459,8 +457,8 @@ def main():
     dump(f"{out}/dungeons.json", dungeons)
 
     # ------------------------------------------------------------------ report
-    print(f"characters written : {len(char_index)} (skipped placeholder ids: {skipped})")
-    print(f"motives written    : {len(mot_index)} (skipped duplicate ids: {dup_motives})")
+    print(f"characters written : {len(characters)} (skipped placeholder ids: {skipped})")
+    print(f"motives written    : {len(motives)} (skipped duplicate ids: {dup_motives})")
     print(f"items / groups     : {len(catalogue)} / {len(groups)}")
     print(f"character templates: rarities {sorted(templates)}; deviants -> costs override: {deviants}")
     print(f"motive templates   : rarities {sorted(motive_rules)}; deviants -> costs override: {motive_dev}")

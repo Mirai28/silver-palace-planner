@@ -15,8 +15,8 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 | `rules/motive-costs.json` | Ascension template by rarity (last step = key item) |
 | `gifts.json` | Gift items (name, `purple`/`gold`) and each companion's preferred gifts (shown on the Gifts tab) |
 | `rules/trust.json` | Gifts tab: Trust level EXP table, gift EXP and Antique Coin prices, daily limits, reset hour, characters without Trust |
-| `characters/<id>.json` + `index.json` | One file per character |
-| `motives/<id>.json` + `index.json` | One file per motive |
+| `characters.json` | All characters in one list (one entry per character) |
+| `motives.json` | All motives in one list (one entry per motive) |
 
 ## Dungeons
 ```jsonc

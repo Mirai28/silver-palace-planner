@@ -30,7 +30,7 @@ function fetchReader(base = "data") {
  * modules take as an argument.
  */
 async function loadData(readJson) {
-  const [materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, charIndex, motiveIndex] = await Promise.all([
+  const [materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList] = await Promise.all([
     readJson("materials"),
     readJson("dungeons"),
     readJson("rules/categories"),
@@ -40,13 +40,8 @@ async function loadData(readJson) {
     readJson("rules/motive-costs"),
     readJson("rules/trust"),
     readJson("gifts"),
-    readJson("characters/index"),
-    readJson("motives/index"),
-  ]);
-
-  const [characterList, motiveList] = await Promise.all([
-    Promise.all(charIndex.map((id) => readJson(`characters/${id}`))),
-    Promise.all(motiveIndex.map((id) => readJson(`motives/${id}`))),
+    readJson("characters"),
+    readJson("motives"),
   ]);
 
   return buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList });

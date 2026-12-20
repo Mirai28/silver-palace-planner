@@ -13,17 +13,16 @@ Then open http://localhost:8000. Only Node 18+ is needed. No `npm install`, no b
 Run `npm run check` before every PR. It validates `data/` (typo'd slugs, unlisted files, unresolved costs) and runs the unit tests. CI runs the same thing.
 
 ## Add a character
-1. Copy an existing file in `data/characters/` of the same rarity, e.g. `morgane.json` → `new-name.json`.
-2. Edit `id` (must equal the filename), `name`, `title`, `role`, `element`, `rarity`, `materials` (enemy drop group, regional item, special item), `skills`, `nodes`.
-3. Add `"new-name"` to the list in `data/characters/index.json`.
-4. If the character needs materials that don't exist yet, add them to `data/materials.json` (see DATA.md).
-5. Optional portrait: `assets/img/characters/new-name.png`.
-6. `npm run check`.
+1. Copy an existing entry in `data/characters.json` of the same rarity, e.g. Morgane's, and add it to the list.
+2. Edit `id` (unique, also the portrait file name), `name`, `title`, `role`, `element`, `rarity`, `materials` (enemy drop group, regional item, special item), `skills`, `nodes`.
+3. If the character needs materials that don't exist yet, add them to `data/materials.json` (see DATA.md).
+4. Optional portrait: `assets/img/characters/new-name.png`.
+5. `npm run check`.
 
-Costs are **not** per-character: they come from the templates in `data/rules/`. Only put a `costs` block in a character file if this one character genuinely deviates.
+Costs are **not** per-character: they come from the templates in `data/rules/`. Only put a `costs` block in a character entry if this one character genuinely deviates.
 
 ## Add a motive
-Copy a file in `data/motives/`, edit `id`, `name`, `rarity`, `role`, add it to `data/motives/index.json`. If a motive skips the final key ascension, give it a `costs.ascension` list (see the two 4★ "Resurrection"/"Burned to Cinders" motives, or DATA.md).
+Copy an entry in `data/motives.json`, edit `id`, `name`, `rarity`, `role`. If a motive skips the final key ascension, give it a `costs.ascension` list (see the two 4★ "Resurrection"/"Burned to Cinders" motives, or DATA.md).
 
 ## The game changes a cost
 Edit the template in `data/rules/` (e.g. ascension costs for 5★ characters). One edit fixes everyone.

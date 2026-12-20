@@ -1,0 +1,639 @@
+[
+  {
+    "id": "the-chivalry-mystery",
+    "gameId": 12052001,
+    "name": "The Chivalry Mystery",
+    "rarity": 5,
+    "role": "guardian"
+  },
+  {
+    "id": "the-cinderella-mystery",
+    "gameId": 12052002,
+    "name": "The Cinderella Mystery",
+    "rarity": 5,
+    "role": "guardian"
+  },
+  {
+    "id": "the-unrecognised-gear-mystery",
+    "gameId": 12053003,
+    "name": "The Unrecognised Gear Mystery",
+    "rarity": 5,
+    "role": "guardian"
+  },
+  {
+    "id": "the-doppelganger-mystery",
+    "gameId": 12051001,
+    "name": "The Doppelganger Mystery",
+    "rarity": 5,
+    "role": "hero"
+  },
+  {
+    "id": "the-ordinance-mystery",
+    "gameId": 12051002,
+    "name": "The Ordinance Mystery",
+    "rarity": 5,
+    "role": "hero"
+  },
+  {
+    "id": "the-peter-pan-mystery",
+    "gameId": 12051003,
+    "name": "The Peter Pan Mystery",
+    "rarity": 5,
+    "role": "hero"
+  },
+  {
+    "id": "the-burning-stone-mystery",
+    "gameId": 12053001,
+    "name": "The Burning Stone Mystery",
+    "rarity": 5,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-little-red-riding-hood-mystery",
+    "gameId": 12053002,
+    "name": "The Little Red Riding Hood Mystery",
+    "rarity": 5,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-bloodbath-mystery",
+    "gameId": 12055001,
+    "name": "The Bloodbath Mystery",
+    "rarity": 5,
+    "role": "saviour"
+  },
+  {
+    "id": "the-snow-white-mystery",
+    "gameId": 12055003,
+    "name": "The Snow White Mystery",
+    "rarity": 5,
+    "role": "saviour"
+  },
+  {
+    "id": "the-little-mermaid-mystery",
+    "gameId": 12054001,
+    "name": "The Little Mermaid Mystery",
+    "rarity": 5,
+    "role": "victim"
+  },
+  {
+    "id": "the-love-and-death-mystery",
+    "gameId": 12055002,
+    "name": "The Love and Death Mystery",
+    "rarity": 5,
+    "role": "victim"
+  },
+  {
+    "id": "the-daydream-mystery",
+    "gameId": 12056001,
+    "name": "The Daydream Mystery",
+    "rarity": 5,
+    "role": "witness"
+  },
+  {
+    "id": "the-sleeping-beauty-mystery",
+    "gameId": 12056002,
+    "name": "The Sleeping Beauty Mystery",
+    "rarity": 5,
+    "role": "witness"
+  },
+  {
+    "id": "the-clever-tricks-mystery",
+    "gameId": 12046004,
+    "name": "The Clever Tricks Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-conjuring-mystery",
+    "gameId": 12042009,
+    "name": "The Conjuring Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-entwined-fates-mystery",
+    "gameId": 12042006,
+    "name": "The Entwined Fates Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-formalism-mystery",
+    "gameId": 12042002,
+    "name": "The Formalism Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-heart-rate-mystery",
+    "gameId": 12042001,
+    "name": "The Heart Rate Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-remembered-figure-mystery",
+    "gameId": 12042008,
+    "name": "The Remembered Figure Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-resurrection-mystery",
+    "gameId": 12042004,
+    "name": "The Resurrection Mystery",
+    "rarity": 4,
+    "role": "guardian",
+    "costs": {
+      "ascension": [
+        [
+          {
+            "slot": "role",
+            "tier": 1,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 3000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 2,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 9000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 3,
+            "count": 3
+          },
+          {
+            "item": "ounce",
+            "count": 15000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 3,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 30000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 4,
+            "count": 4
+          },
+          {
+            "item": "ounce",
+            "count": 48000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 4,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 72000
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "the-silent-rain-mystery",
+    "gameId": 12042005,
+    "name": "The Silent Rain Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-wild-ones-mystery",
+    "gameId": 12042003,
+    "name": "The Wild Ones Mystery",
+    "rarity": 4,
+    "role": "guardian"
+  },
+  {
+    "id": "the-curiosity-mystery",
+    "gameId": 12041001,
+    "name": "The Curiosity Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-hatching-fledgling-mystery",
+    "gameId": 12041009,
+    "name": "The Hatching Fledgling Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-hunted-hunter-mystery",
+    "gameId": 12041007,
+    "name": "The Hunted Hunter Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-lucidity-mystery",
+    "gameId": 12041002,
+    "name": "The Lucidity Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-stolen-silver-mystery",
+    "gameId": 12041005,
+    "name": "The Stolen Silver Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-withering-violets-mystery",
+    "gameId": 12041008,
+    "name": "The Withering Violets Mystery",
+    "rarity": 4,
+    "role": "hero"
+  },
+  {
+    "id": "the-buried-coffin-mystery",
+    "gameId": 12043007,
+    "name": "The Buried Coffin Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-burned-to-cinders-mystery",
+    "gameId": 12044008,
+    "name": "The Burned to Cinders Mystery",
+    "rarity": 4,
+    "role": "outlaw",
+    "costs": {
+      "ascension": [
+        [
+          {
+            "slot": "role",
+            "tier": 1,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 3000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 2,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 9000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 3,
+            "count": 3
+          },
+          {
+            "item": "ounce",
+            "count": 15000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 3,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 30000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 4,
+            "count": 4
+          },
+          {
+            "item": "ounce",
+            "count": 48000
+          }
+        ],
+        [
+          {
+            "slot": "role",
+            "tier": 4,
+            "count": 6
+          },
+          {
+            "item": "ounce",
+            "count": 72000
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "the-mechanical-creations-mystery",
+    "gameId": 12043002,
+    "name": "The Mechanical Creations Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-office-mystery",
+    "gameId": 12043001,
+    "name": "The Office Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-scaled-sojourner-mystery",
+    "gameId": 12043005,
+    "name": "The Scaled Sojourner Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-toiling-bees-mystery",
+    "gameId": 12043004,
+    "name": "The Toiling Bees Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-undying-flesh-mystery",
+    "gameId": 12043003,
+    "name": "The Undying Flesh Mystery",
+    "rarity": 4,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-empty-armour-mystery",
+    "gameId": 12045004,
+    "name": "The Empty Armour Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-evermore-mystery",
+    "gameId": 12045007,
+    "name": "The Evermore Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-fine-stitches-mystery",
+    "gameId": 12045003,
+    "name": "The Fine Stitches Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-ivory-tower-mystery",
+    "gameId": 12045001,
+    "name": "The Ivory Tower Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-mind-palace-mystery",
+    "gameId": 12045005,
+    "name": "The Mind Palace Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-primordial-mother-mystery",
+    "gameId": 12045006,
+    "name": "The Primordial Mother Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-would-be-adult-mystery",
+    "gameId": 12045002,
+    "name": "The Would-Be Adult Mystery",
+    "rarity": 4,
+    "role": "saviour"
+  },
+  {
+    "id": "the-adolescence-mystery",
+    "gameId": 12044002,
+    "name": "The Adolescence Mystery",
+    "rarity": 4,
+    "role": "victim"
+  },
+  {
+    "id": "the-bygone-saint-mystery",
+    "gameId": 12044003,
+    "name": "The Bygone Saint Mystery",
+    "rarity": 4,
+    "role": "victim"
+  },
+  {
+    "id": "the-prosperity-mystery",
+    "gameId": 12044001,
+    "name": "The Prosperity Mystery",
+    "rarity": 4,
+    "role": "victim"
+  },
+  {
+    "id": "the-rite-of-awakening-mystery",
+    "gameId": 12044006,
+    "name": "The Rite of Awakening Mystery",
+    "rarity": 4,
+    "role": "victim"
+  },
+  {
+    "id": "the-wingbeats-among-towers-mystery",
+    "gameId": 12044005,
+    "name": "The Wingbeats Among Towers Mystery",
+    "rarity": 4,
+    "role": "victim"
+  },
+  {
+    "id": "the-duplicity-mystery",
+    "gameId": 12046001,
+    "name": "The Duplicity Mystery",
+    "rarity": 4,
+    "role": "witness"
+  },
+  {
+    "id": "the-festival-drinks-mystery",
+    "gameId": 12046003,
+    "name": "The Festival Drinks Mystery",
+    "rarity": 4,
+    "role": "witness"
+  },
+  {
+    "id": "the-flashbulb-mystery",
+    "gameId": 12046002,
+    "name": "The Flashbulb Mystery",
+    "rarity": 4,
+    "role": "witness"
+  },
+  {
+    "id": "the-hunting-eye-mystery",
+    "gameId": 12046008,
+    "name": "The Hunting Eye Mystery",
+    "rarity": 4,
+    "role": "witness"
+  },
+  {
+    "id": "the-soulless-mystery",
+    "gameId": 12046005,
+    "name": "The Soulless Mystery",
+    "rarity": 4,
+    "role": "witness"
+  },
+  {
+    "id": "the-pincers-mystery",
+    "gameId": 12032002,
+    "name": "The Pincers Mystery",
+    "rarity": 3,
+    "role": "guardian"
+  },
+  {
+    "id": "the-richness-mystery",
+    "gameId": 12032001,
+    "name": "The Richness Mystery",
+    "rarity": 3,
+    "role": "guardian"
+  },
+  {
+    "id": "the-sealed-fortune-mystery",
+    "gameId": 12032003,
+    "name": "The Sealed Fortune Mystery",
+    "rarity": 3,
+    "role": "guardian"
+  },
+  {
+    "id": "the-bellowing-mystery",
+    "gameId": 12031002,
+    "name": "The Bellowing Mystery",
+    "rarity": 3,
+    "role": "hero"
+  },
+  {
+    "id": "the-coin-mystery",
+    "gameId": 12031001,
+    "name": "The Coin Mystery",
+    "rarity": 3,
+    "role": "hero"
+  },
+  {
+    "id": "the-unsung-merit-mystery",
+    "gameId": 12031003,
+    "name": "The Unsung Merit Mystery",
+    "rarity": 3,
+    "role": "hero"
+  },
+  {
+    "id": "the-aberrant-mystery",
+    "gameId": 12033001,
+    "name": "The Aberrant Mystery",
+    "rarity": 3,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-furious-speed-mystery",
+    "gameId": 12033002,
+    "name": "The Furious Speed Mystery",
+    "rarity": 3,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-tailbreak-mystery",
+    "gameId": 12033003,
+    "name": "The Tailbreak Mystery",
+    "rarity": 3,
+    "role": "outlaw"
+  },
+  {
+    "id": "the-blade-wind-mystery",
+    "gameId": 12035002,
+    "name": "The Blade Wind Mystery",
+    "rarity": 3,
+    "role": "saviour"
+  },
+  {
+    "id": "the-bullet-mystery",
+    "gameId": 12035001,
+    "name": "The Bullet Mystery",
+    "rarity": 3,
+    "role": "saviour"
+  },
+  {
+    "id": "the-cannon-fire-mystery",
+    "gameId": 12035003,
+    "name": "The Cannon Fire Mystery",
+    "rarity": 3,
+    "role": "saviour"
+  },
+  {
+    "id": "the-protection-mystery",
+    "gameId": 12034001,
+    "name": "The Protection Mystery",
+    "rarity": 3,
+    "role": "victim"
+  },
+  {
+    "id": "the-shadowed-cult-mystery",
+    "gameId": 12034003,
+    "name": "The Shadowed Cult Mystery",
+    "rarity": 3,
+    "role": "victim"
+  },
+  {
+    "id": "the-soft-songs-mystery",
+    "gameId": 12034002,
+    "name": "The Soft Songs Mystery",
+    "rarity": 3,
+    "role": "victim"
+  },
+  {
+    "id": "the-fatuity-mystery",
+    "gameId": 12036001,
+    "name": "The Fatuity Mystery",
+    "rarity": 3,
+    "role": "witness"
+  },
+  {
+    "id": "the-rich-fragrance-mystery",
+    "gameId": 12036002,
+    "name": "The Rich Fragrance Mystery",
+    "rarity": 3,
+    "role": "witness"
+  },
+  {
+    "id": "the-treasure-casket-mystery",
+    "gameId": 12036003,
+    "name": "The Treasure Casket Mystery",
+    "rarity": 3,
+    "role": "witness"
+  }
+]
