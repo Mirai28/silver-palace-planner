@@ -63,6 +63,67 @@ def dump(path, obj):
         f.write("\n")
 
 
+ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
+
+# Which Crisis Level rule each stamina dungeon follows (see data/rules/crisis.json).
+# Dungeons not listed here (Mental Breakthrough, Stairway to Truth, Practice Drill) are not gated.
+def dungeon_category(name):
+    if name in ("Combat Training", "Motive Analysis", "Funds Gathering"):
+        return "daily-routine"
+    if name.startswith("Experimentum "):
+        return "potential-exploration"
+    if name in ("Guardian's Resilience", "Hero's Path", "Outlaw's Determination",
+                "Saviour's Aid", "Victim's Decree", "Witness's Verdict"):
+        return "method-mastery"
+    if name in ("Farewells and Cinders", "The Eternal and the Ephemeral"):
+        return "case-review"
+    return None
+
+
+def build_dungeons(sources_raw, by_name_id):
+    """
+    { name: { "category"?, "stamina", "levels": [ {slug: average drops per run} ... ] } }
+
+    One drop table per difficulty, because lower difficulties drop different (lower-tier)
+    items and the planner assumes you run the highest one your Crisis Level unlocks.
+    Average = drop chance x count. levels[0] is difficulty I.
+    """
+    raw = {}
+    for iid_s, rec in sources_raw.items():
+        iid = int(iid_s)
+        if iid not in by_name_id:
+            continue
+        for s in rec["sources"]:
+            if s["source"] != "dungeon" or not s.get("chance"):
+                continue
+            m = re.match(r"^(.*?)(?::?\s+([IVX]+))?$", s["where"])
+            name, level = m[1], ROMAN[m[2]] if m[2] else 1  # "Practice Drill" has no numeral
+            stamina = s.get("stamina", 0)
+            d = raw.setdefault(name, {"stamina": stamina, "levels": {}})
+            if d["stamina"] != stamina:
+                raise ValueError(f"{name}: stamina differs between difficulties ({d['stamina']} vs {stamina})")
+            drops = d["levels"].setdefault(level, {})
+            slug = by_name_id[iid]
+            drops[slug] = round(drops.get(slug, 0) + s["chance"] * s["count"], 4)
+
+    out = {}
+    for name, d in raw.items():
+        top = max(d["levels"])
+        missing = [lv for lv in range(1, top + 1) if lv not in d["levels"]]
+        if missing:
+            raise ValueError(f"{name}: no drops found for difficulty {missing}")
+        entry = {}
+        category = dungeon_category(name)
+        if category:
+            entry["category"] = category
+        entry["stamina"] = d["stamina"]
+        entry["levels"] = [
+            {k: (int(v) if v == int(v) else v) for k, v in d["levels"][lv].items()} for lv in range(1, top + 1)
+        ]
+        out[name] = entry
+    return out
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -391,23 +452,10 @@ def main():
 
     # ------------------------------------------------------------------ sources
     by_name_id = {v["gameId"]: k for k, v in catalogue.items()}
-    levels = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-    dungeons, top = {}, {}
-    for iid_s, rec in sources_raw.items():
-        iid = int(iid_s)
-        if iid not in by_name_id:
-            continue
-        for s in rec["sources"]:
-            if s["source"] != "dungeon" or not s.get("chance"):
-                continue
-            m = re.match(r"^(.*?)(?::?\s+([IVX]+))?$", s["where"])
-            name, level = m[1], levels.index(m[2] or "")
-            if level > top.get(name, -1):  # keep only the highest level
-                top[name] = level
-                dungeons[name] = {"stamina": s.get("stamina", 0), "drops": {}}
-            if level == top[name]:
-                avg = round(s["chance"] * s["count"], 2)
-                dungeons[name]["drops"][by_name_id[iid]] = int(avg) if avg == int(avg) else avg
+    dungeons = {
+        n: {**({"category": d["category"]} if "category" in d else {}), "stamina": d["stamina"], "items": list(dict.fromkeys(k for lv in d["levels"] for k in lv))}
+        for n, d in build_dungeons(sources_raw, by_name_id).items()
+    }  # amounts are entered by the player (js/core/drops.js), so only the item lists are kept
     dump(f"{out}/dungeons.json", dungeons)
 
     # ------------------------------------------------------------------ report

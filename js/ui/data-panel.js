@@ -23,13 +23,13 @@ function renderDataPanel(panel) {
   </div>
   <div class="data-box">
     <h3>Reset</h3>
-    <p>Clear the roster and inventory.</p>
+    <p>Clear the roster, inventory and saved drop amounts.</p>
     <div class="data-actions"><button class="btn btn-danger" data-action="reset">Reset everything</button></div>
   </div>
   <div class="section-title">Game data</div>
   <div class="data-box">
     <p>${data.characters.size} characters · ${data.motives.size} motives · ${Object.keys(data.items).length} materials.
-    Drop rates and farm estimates come from datamined tables and are approximate. See <code>docs/DATA.md</code> for what is confirmed in game and how to fix or add data.</p>
+    Drop amounts are not known from game data: enter what you get through Claim and the farm estimates use those numbers. See <code>docs/DATA.md</code>.</p>
     <p>Unofficial fan project, built with AI assistance. Check important numbers in game.</p>
   </div>`;
   panel.querySelector("#import-file").addEventListener("change", async (e) => {

@@ -1,16 +1,21 @@
 /**
  * Rough "where do I get this and how long will it take" estimates.
  *
- * Uses data/dungeons.json (drops listed per dungeon). Crafting only goes up, so a high-tier drop
- * never covers a missing lower tier.
- * Each drop value is the average per run. This is only as good as the
- * source data - drop odds are not verified in game - so the UI labels these
- * numbers as approximate.
+ * Uses the per-run amounts the player saved through Claim (core/drops.js); a dungeon with no
+ * amounts entered is never suggested. Crafting only goes up, so a high-tier drop never
+ * covers a missing lower tier. The UI labels these numbers as approximate.
  */
-  /** How much one unit of `slug` is worth, in the group's lowest-tier items (or exp points). */
+import { dropsFor } from "./drops.js";
 import { compareItems } from "./data.js";
 import { solveGroup } from "./tiers.js";
 
+/** Drop averages are fractions (0.3 x 4 = 1.2), so sums like 3 x 0.7 can land a hair off. Snap to 9 decimals before comparing. */
+const EPS = 1e-9;
+const clean = (x) => Math.round(x * 1e9) / 1e9;
+/** Math.ceil that ignores float noise: 10.000000000000002 is 10, not 11. */
+const ceil = (x) => Math.ceil(clean(x));
+
+/** How much one unit of `slug` is worth, in the group's lowest-tier items (or exp points). */
 function unitValue(slug, data) {
   const g = data.itemGroup[slug];
   if (g) return Math.pow(data.groups[g.group].craftRatio, g.tier);
@@ -24,12 +29,13 @@ const MAX_RUNS = 100000;
 /** Smallest n in [0, MAX_RUNS] with ok(n) true (ok must be monotonic), or null. */
 function minRuns(ok) {
   if (ok(0)) return 0;
+  let lo = 0; // ok(lo) is false
   let hi = 1;
   while (!ok(hi)) {
-    hi *= 2;
-    if (hi > MAX_RUNS) return null;
+    if (hi >= MAX_RUNS) return null;
+    lo = hi;
+    hi = Math.min(hi * 2, MAX_RUNS);
   }
-  let lo = hi / 2; // ok(lo) is false, ok(hi) is true
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
     if (ok(mid)) hi = mid;
@@ -51,17 +57,16 @@ function runsNeeded(bucket, rows, drops, data) {
     const have = group.tiers.map((s) => rows[s]?.have || 0);
     if (!group.tiers.some((s) => drops[s] > 0)) return null;
     return minRuns((n) => {
-      const stock = have.map((h, t) => h + n * (drops[group.tiers[t]] || 0));
-      return solveGroup(need, stock, group.craftRatio).short.every((v) => v <= 0);
+      const stock = have.map((h, t) => clean(h + n * (drops[group.tiers[t]] || 0)));
+      return solveGroup(need, stock, group.craftRatio).short.every((v) => v <= EPS);
     });
   }
   // exp items are a pool (bigger books count for their exp), so compare in exp points
-  const isExp = bucket.slugs.some((s) => data.items[s]?.kind.startsWith("exp-"));
-  if (isExp) {
+  if (isExpBucket(bucket, data)) {
     const deficit = bucketDeficit(bucket, rows, data);
     const perRun = bucket.slugs.reduce((sum, s) => sum + (drops[s] || 0) * unitValue(s, data), 0);
     if (deficit <= 0) return 0;
-    return perRun > 0 ? Math.ceil(deficit / perRun) : null;
+    return perRun > 0 ? ceil(deficit / perRun) : null;
   }
   // plain items: every missing item has to come from this dungeon
   let runs = 0;
@@ -69,34 +74,40 @@ function runsNeeded(bucket, rows, drops, data) {
     const short = rows[s]?.short || 0;
     if (short <= 0) continue;
     if (!(drops[s] > 0)) return null;
-    runs = Math.max(runs, Math.ceil(short / drops[s]));
+    runs = Math.max(runs, ceil(short / drops[s]));
   }
   return runs;
 }
 
 /**
- * Cheapest stamina dungeon for a bucket, and how many runs it would take to cover what is still
- * missing. Returns null if no stamina dungeon can supply it.
+ * Dungeons a bucket may be farmed in. The Ounce card only uses dungeons that drop nothing but Ounce
+ * (Funds Gathering), so it never shares a dungeon, name or Claim window with the exp cards.
  */
-function bestFarm(bucket, rows, data) {
-  const dungeons = new Map(); // where -> { stamina, drops: { slug: count } }
-  for (const slug of bucket.slugs) {
-    for (const src of data.sources[slug] || []) {
-      if (!(src.stamina > 0)) continue;
-      const d = dungeons.get(src.where) || { where: src.where, stamina: src.stamina, drops: {} };
-      d.drops[slug] = src.count;
-      dungeons.set(src.where, d);
-    }
-  }
+function canFarm(d, bucket, data) {
+  if (!bucket.slugs.length || !bucket.slugs.every((s) => data.items[s]?.kind === "currency")) return true;
+  return d.items.every((s) => data.items[s]?.kind === "currency");
+}
+
+/**
+ * Cheapest stamina dungeon for a bucket, and how many runs it would take to cover what is still
+ * missing, using the amounts saved in `state`. Returns null if no dungeon with saved amounts can supply it.
+ * @returns {{ where: string, stamina: number, runs: number, totalStamina: number } | null}
+ */
+function bestFarm(bucket, rows, data, state) {
   let best = null;
-  for (const d of dungeons.values()) {
-    const runs = runsNeeded(bucket, rows, d.drops, data);
+  for (const d of Object.values(data.dungeons)) {
+    if (!(d.stamina > 0) || !canFarm(d, bucket, data)) continue;
+    const all = dropsFor(d, state, data);
+    const drops = {};
+    for (const slug of bucket.slugs) if (all[slug] > 0) drops[slug] = all[slug];
+    if (!Object.keys(drops).length) continue;
+    const runs = runsNeeded(bucket, rows, drops, data);
     if (runs === null) continue;
     const totalStamina = runs * d.stamina;
     // ties (e.g. nothing missing) go to the dungeon with the most drops per stamina
-    const efficiency = Object.entries(d.drops).reduce((sum, [s, c]) => sum + c * unitValue(s, data), 0) / d.stamina;
+    const efficiency = Object.entries(drops).reduce((sum, [s, c]) => sum + c * unitValue(s, data), 0) / d.stamina;
     if (!best || totalStamina < best.totalStamina || (totalStamina === best.totalStamina && efficiency > best.efficiency)) {
-      best = { where: d.where, stamina: d.stamina, runs, totalStamina, efficiency };
+      best = { where: d.name, stamina: d.stamina, runs, totalStamina, efficiency };
     }
   }
   if (!best) return null;
@@ -137,8 +148,20 @@ function bucketsFor(section, needs, data) {
   return [...out.values()].sort((a, b) => cmp(a.slug, b.slug));
 }
 
-/** What a bucket still lacks, in unitValue units (rows come from fulfil()). */
+/** Exp items are a pool: any mix of books covers the total, so compare in exp points. */
+function isExpBucket(bucket, data) {
+  return bucket.slugs.some((s) => data.items[s]?.kind.startsWith("exp-"));
+}
+
+/**
+ * What a bucket still lacks, in unitValue units (rows come from fulfil()).
+ * For exp pools this is exact (needed exp - owned exp); the per-item `short` rounds up to whole smallest books.
+ */
 function bucketDeficit(bucket, rows, data) {
+  if (isExpBucket(bucket, data)) {
+    const net = bucket.slugs.reduce((sum, s) => sum + ((rows[s]?.need || 0) - (rows[s]?.have || 0)) * unitValue(s, data), 0);
+    return Math.max(0, net);
+  }
   return bucket.slugs.reduce((sum, s) => sum + (rows[s]?.short || 0) * unitValue(s, data), 0);
 }
 
@@ -149,11 +172,22 @@ function daysToFinish(stamina, perDay) {
   return Math.ceil(Math.max(0, stamina) / per);
 }
 
-/** All known sources for one item, dungeons first by expected yield per stamina. */
-function sourcesFor(slug, data) {
-  const list = (data.sources[slug] || []).map((s) => ({ ...s }));
-  const rank = (s) => (s.stamina > 0 ? s.count / s.stamina : -1);
+/**
+ * Every dungeon that can drop `slug`, with the saved per-run amount (`count` is 0 until one is entered).
+ * Dungeons by expected yield per stamina first.
+ * @returns {{ where: string, stamina: number, count: number }[]}
+ */
+function sourcesFor(slug, data, state) {
+  const list = (data.sources[slug] || []).map((d) => ({ where: d.name, stamina: d.stamina, count: dropsFor(d, state, data)[slug] || 0 }));
+  const rank = (s) => (s.count > 0 && s.stamina > 0 ? s.count / s.stamina : -1);
   return list.sort((a, b) => rank(b) - rank(a));
 }
 
-export { unitValue, bestFarm, bucketsFor, bucketDeficit, daysToFinish, sourcesFor };
+/** Cheapest stamina dungeon that can drop anything in `bucket`, even with no amounts saved yet (so its card can offer Claim). */
+function candidateDungeon(bucket, data) {
+  let best = null;
+  for (const s of bucket.slugs) for (const d of data.sources[s] || []) if (d.stamina > 0 && canFarm(d, bucket, data) && (!best || d.stamina < best.stamina)) best = d;
+  return best?.name || null;
+}
+
+export { unitValue, bestFarm, bucketsFor, bucketDeficit, daysToFinish, sourcesFor, candidateDungeon };

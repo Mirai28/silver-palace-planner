@@ -1,17 +1,17 @@
-/** "Claim" modal: log a dungeon run. Pre-fills the average drops per run; edit them to match what you really got. */
-
-  /** Every item that lists `where` as a dungeon source, with its average drop per run. */
+/** "Claim" modal: log a dungeon run. Pre-fills the per-run amounts you saved before; if you change them, it asks whether to update the defaults. */
 import { compareItems } from "../core/data.js";
+import { dropsFor, saveDropDefaults } from "../core/drops.js";
 import { update } from "../core/state.js";
 import { ctx, IMG, img } from "./components.js";
 import { esc, fmt, openModal, toast } from "./dom.js";
 
-function dungeonRewards(where, data) {
+/** Every item `dungeon` can drop, with its saved average per run (0 = nothing entered yet). */
+function dungeonRewards(dungeon, state, data) {
+  const saved = dropsFor(dungeon, state, data);
   const out = [];
-  for (const [slug, list] of Object.entries(data.sources)) {
+  for (const slug of dungeon.items) {
     const item = data.items[slug];
-    const src = item && list.find((s) => s.where === where);
-    if (src) out.push({ slug, item, base: Math.round(src.count) });
+    if (item) out.push({ slug, item, avg: saved[slug] || 0 });
   }
   // Same order as the Inventory tab: sections in sections.json order, then compareItems inside each section.
   const sectionOf = (r) => data.sections.findIndex((sec) => sec.kinds.includes(r.item.kind));
@@ -22,9 +22,31 @@ function dungeonRewards(where, data) {
   });
 }
 
+/** After a claim with edited amounts: save them as the default for nothing, this dungeon, or its whole category. */
+function askUpdateDefaults(dungeon, amounts, data) {
+  const cat = data.categories[dungeon.category];
+  const { close, root } = openModal(`
+  <div class="modal-title">Update default drop amounts?</div>
+  <div class="modal-sub">You changed the amounts for ${esc(dungeon.name)}.</div>
+  <div class="modal-actions">
+    <button class="btn" data-close>No</button>
+    <button class="btn" data-scope="dungeon">${cat ? "Only this dungeon" : "Yes"}</button>
+    ${cat ? `<button class="btn" data-scope="category">The entire category (${esc(cat)})</button>` : ""}
+  </div>`);
+  root.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-scope]");
+    if (!btn) return;
+    update((s) => saveDropDefaults(s, dungeon, btn.dataset.scope, amounts, data));
+    close();
+    toast("Default drop amounts updated");
+  });
+}
+
 function openClaimModal(where) {
-  const { data } = ctx;
-  const rewards = dungeonRewards(where, data);
+  const { data, state } = ctx;
+  const dungeon = data.dungeons[where];
+  if (!dungeon) return;
+  const rewards = dungeonRewards(dungeon, state, data);
   if (!rewards.length) return;
 
   const cards = rewards
@@ -34,7 +56,7 @@ function openClaimModal(where) {
       <div class="mat-card-icon-area"><div class="mat-card-icon-wrap rarity-${r.item.rarity}">${img(IMG.item(r.slug), r.item.name)}</div></div>
       <div class="mat-card-input-row">
         <button class="mat-qty-btn" data-claim-step="-1" title="Shift-click: -10">−</button>
-        <input class="mat-card-input claim-input" type="number" min="0" data-slug="${esc(r.slug)}" data-base="${r.base}" value="${r.base}" aria-label="Received: ${esc(r.item.name)}">
+        <input class="mat-card-input claim-input" type="number" min="0" placeholder="0" data-slug="${esc(r.slug)}" data-avg="${r.avg}" value="${r.avg ? Math.round(r.avg) : ""}" aria-label="Received: ${esc(r.item.name)}">
         <button class="mat-qty-btn" data-claim-step="1" title="Shift-click: +10">+</button>
       </div>
     </div>`,
@@ -42,6 +64,7 @@ function openClaimModal(where) {
     .join("");
 
   const { close, root } = openModal(`
+  <div class="modal-title">${esc(where)}</div>
   <label class="claim-mult">Claim <select class="level-select" data-mult><option value="1">×1</option><option value="2">×2</option></select></label>
   <div class="mat-card-grid claim-grid">${cards}</div>
   <div class="modal-actions">
@@ -51,8 +74,9 @@ function openClaimModal(where) {
 
   root.querySelector(".modal").classList.add("modal-claim");
   const inputs = [...root.querySelectorAll(".claim-input")];
-  root.querySelector("[data-mult]").addEventListener("change", (e) => {
-    for (const input of inputs) input.value = Number(input.dataset.base) * Number(e.target.value);
+  const mult = () => Number(root.querySelector("[data-mult]").value);
+  root.querySelector("[data-mult]").addEventListener("change", () => {
+    for (const input of inputs) input.value = Number(input.dataset.avg) ? Math.round(Number(input.dataset.avg) * mult()) : "";
   });
   root.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-claim-step]");
@@ -62,26 +86,31 @@ function openClaimModal(where) {
   });
   root.querySelector("[data-yes]").addEventListener("click", () => {
     const added = {};
+    const changed = {}; // per-run amounts the player edited away from the saved ones
+    const m = mult();
     update((s) => {
       for (const input of inputs) {
         const n = Math.max(0, Math.floor(Number(input.value) || 0));
+        if (n !== Math.round(Number(input.dataset.avg) * m)) changed[input.dataset.slug] = n / m;
         if (!n) continue;
         s.inventory[input.dataset.slug] = (Number(s.inventory[input.dataset.slug]) || 0) + n;
         added[input.dataset.slug] = n;
       }
     });
     close();
-    if (!Object.keys(added).length) return toast("Nothing to claim");
-    toast("Claimed", {
-      actionLabel: "Undo",
-      onAction() {
-        // take back exactly what this claim added; edits made since stay
-        update((s) => {
-          for (const [slug, n] of Object.entries(added)) s.inventory[slug] = Math.max(0, (Number(s.inventory[slug]) || 0) - n);
-        });
-        toast("Claim undone");
-      },
-    });
+    if (Object.keys(added).length) {
+      toast("Claimed", {
+        actionLabel: "Undo",
+        onAction() {
+          // take back exactly what this claim added; edits made since stay
+          update((s) => {
+            for (const [slug, n] of Object.entries(added)) s.inventory[slug] = Math.max(0, (Number(s.inventory[slug]) || 0) - n);
+          });
+          toast("Claim undone");
+        },
+      });
+    } else if (!Object.keys(changed).length) return toast("Nothing to claim");
+    if (Object.keys(changed).length) askUpdateDefaults(dungeon, changed, data);
   });
 }
 

@@ -8,7 +8,8 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 |---|---|
 | `materials.json` | `items` (slug → name, kind, rarity, gameId, group) and `groups` (ordered tiers that craft up at `craftRatio`:1) |
 | `sections.json` | Order/titles of the material sections in the UI; which `kind`s go in each |
-| `dungeons.json` | One entry per dungeon: `stamina` and `drops` (item slug → average per run). Used for farm estimates and Claim |
+| `dungeons.json` | One entry per dungeon: optional `category`, `stamina`, and `items` (the item slugs it can drop). No amounts: the player enters per-run amounts through Claim (see `js/core/drops.js`) |
+| `rules/categories.json` | Dungeon category id → display name; a dungeon's `category` must be a key here |
 | `rules/progression.json` | Level cap, ascension levels, exp curves per rarity, exp items |
 | `rules/character-costs.json` | Cost templates by rarity: ascension, active/passive skill steps, stat nodes (one cost list per node) |
 | `rules/motive-costs.json` | Ascension template by rarity (last step = key item) |
@@ -16,6 +17,16 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 | `rules/trust.json` | Gifts tab: Trust level EXP table, gift EXP and Antique Coin prices, daily limits, reset hour, characters without Trust |
 | `characters/<id>.json` + `index.json` | One file per character |
 | `motives/<id>.json` + `index.json` | One file per motive |
+
+## Dungeons
+```jsonc
+"Guardian's Resilience": {
+  "category": "method-mastery",   // key of rules/categories.json; leave out for dungeons without a category
+  "stamina": 30,
+  "items": ["ounce", "guardians-instinct", "guardians-insight", …]   // everything it can drop, any difficulty
+}
+```
+The game's drop amounts are not known (the datamined values did not match the live game), so no amounts are stored in the data. The player enters per-run amounts in the Claim window and chooses whether they apply to nothing, only that dungeon, or the whole category. They are saved as `dropDefaults` in the player state. Category entries are keyed by item tier (`t0` = lowest tier of the item's group) so one entry covers every dungeon of the category.
 
 ## Cost lines
 ```jsonc
@@ -71,6 +82,7 @@ Confirmed in game (covered by tests in `tests/planner.test.mjs`):
 - Every motive's last ascension (Lv 80) costs its rarity's key: Bronze for 3★, Silver for 4★, Gold for 5★. The exceptions are the 4★ motives Resurrection and Burned to Cinders, which have no key step and carry a `costs.ascension` override.
 
 Still to verify in game:
-- Drop amounts and stamina in `dungeons.json` come from datamined tables, so farm estimates are approximate.
+- Stamina in `dungeons.json` is from the game; drop amounts are entered by the player, so farm estimates are only as good as what they entered.
+- The Crisis Level -> difficulty unlock rule (one difficulty per level, Case Review one behind) is as reported by a player; only difficulties I-V exist in the data, so the game's difficulty VI is not modelled.
 
 Left out on purpose: constellations and trait items are not part of the planner.

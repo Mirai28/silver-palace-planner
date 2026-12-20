@@ -30,9 +30,10 @@ function fetchReader(base = "data") {
  * modules take as an argument.
  */
 async function loadData(readJson) {
-  const [materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, charIndex, motiveIndex] = await Promise.all([
+  const [materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, charIndex, motiveIndex] = await Promise.all([
     readJson("materials"),
     readJson("dungeons"),
+    readJson("rules/categories"),
     readJson("sections"),
     readJson("rules/progression"),
     readJson("rules/character-costs"),
@@ -48,11 +49,11 @@ async function loadData(readJson) {
     Promise.all(motiveIndex.map((id) => readJson(`motives/${id}`))),
   ]);
 
-  return buildData({ materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList });
+  return buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList });
 }
 
 /** Pure: assemble lookups from already-parsed JSON. Exported for tests. */
-function buildData({ materials, dungeons, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList }) {
+function buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList }) {
   const items = materials.items;
   const groups = materials.groups;
 
@@ -64,17 +65,23 @@ function buildData({ materials, dungeons, sections, progression, charRules, moti
     });
   }
 
-  /** item slug -> dungeons that drop it (count = average per run) */
+  /** dungeon name -> { name, category?, stamina, items: [slugs it can drop] }; amounts are entered by the player, see core/drops.js */
+  const dungeonList = Object.fromEntries(Object.entries(dungeons).map(([name, d]) => [name, { name, ...d }]));
+
+  /** item slug -> every dungeon that can drop it */
   const sources = {};
-  for (const [where, { stamina, drops }] of Object.entries(dungeons)) {
-    for (const [slug, count] of Object.entries(drops)) (sources[slug] ||= []).push({ where, stamina, count });
+  for (const d of Object.values(dungeonList)) {
+    const slugs = new Set(d.items);
+    for (const slug of slugs) (sources[slug] ||= []).push(d);
   }
 
   return {
     items,
     groups,
     itemGroup,
+    dungeons: dungeonList,
     sources,
+    categories,
     sections,
     progression,
     rules: { character: charRules, motive: motiveRules },

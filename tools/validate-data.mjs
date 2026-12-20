@@ -64,12 +64,14 @@ const sectionKinds = new Set(data.sections.flatMap((s) => s.kinds));
 for (const [slug, it] of Object.entries(data.items)) {
   if (!sectionKinds.has(it.kind)) err(`item "${slug}" has kind "${it.kind}" which no section in sections.json shows`);
 }
-for (const [slug, list] of Object.entries(data.sources)) {
-  if (!data.items[slug]) err(`dungeons.json mentions unknown item "${slug}"`);
-  for (const s of list) {
-    if (!(s.stamina >= 0)) err(`dungeons.json "${s.where}": bad stamina`);
-    if (!(s.count > 0)) err(`dungeons.json "${s.where}": bad drop count for "${slug}"`);
-  }
+for (const [id, name] of Object.entries(data.categories)) {
+  if (typeof name !== "string" || !name) err(`rules/categories.json category "${id}" has no name`);
+}
+for (const [name, d] of Object.entries(data.dungeons)) {
+  if (!(d.stamina >= 0)) err(`dungeons.json "${name}": bad stamina`);
+  if (d.category && !data.categories[d.category]) err(`dungeons.json "${name}": unknown category "${d.category}"`);
+  if (!Array.isArray(d.items) || !d.items.length) err(`dungeons.json "${name}": needs a non-empty "items" list`);
+  for (const slug of d.items || []) if (!data.items[slug]) err(`dungeons.json "${name}" mentions unknown item "${slug}"`);
 }
 if (!data.items[data.progression.currency]) err("progression.json currency is not a known item");
 for (const e of [...data.progression.characterExpItems, ...data.progression.motiveExpItems]) {

@@ -1,7 +1,7 @@
 [
   {
     "id": "currency",
-    "title": "Ounce & Levelling",
+    "title": "Daily Routine",
     "kinds": [
       "currency",
       "exp-character",
@@ -15,7 +15,7 @@
   },
   {
     "id": "special",
-    "title": "Special Materials",
+    "title": "Shop Materials",
     "perItem": true,
     "kinds": [
       "special",
@@ -24,7 +24,7 @@
   },
   {
     "id": "weekly",
-    "title": "Weekly Materials",
+    "title": "Case Review",
     "perItem": true,
     "kinds": [
       "weekly"
@@ -32,14 +32,14 @@
   },
   {
     "id": "role",
-    "title": "Role Materials",
+    "title": "Method Mastery",
     "kinds": [
       "role"
     ]
   },
   {
     "id": "element",
-    "title": "Element Concentrates",
+    "title": "Potential Exploration",
     "kinds": [
       "element"
     ]

@@ -2,20 +2,6 @@
   "the-science-of-all-things-volume-iii": [
     {
       "type": "dungeon",
-      "where": "Stairway to Truth I",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Stairway to Truth II",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
       "where": "Combat Training II",
       "stamina": 30,
       "chance": 1.0,
@@ -83,65 +69,9 @@
       "stamina": 60,
       "chance": 0.5,
       "count": 2
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: I",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: II",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: III",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 2
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: IV",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 3
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: V",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 4
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: VI",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 5
     }
   ],
   "gold-bookmark-of-simulation": [
-    {
-      "type": "dungeon",
-      "where": "Stairway to Truth I",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Stairway to Truth II",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
     {
       "type": "dungeon",
       "where": "Motive Analysis II",
@@ -211,48 +141,6 @@
       "stamina": 60,
       "chance": 0.5,
       "count": 2
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: I",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: II",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: III",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 2
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: IV",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 3
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: V",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 4
-    },
-    {
-      "type": "dungeon",
-      "where": "Mental Breakthrough: VI",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 5
     }
   ],
   "the-science-of-all-things-volume-i": [
@@ -2020,15 +1908,6 @@
       "stamina": 60,
       "chance": 0.3,
       "count": 5
-    }
-  ],
-  "silver-key-of-perception": [
-    {
-      "type": "dungeon",
-      "where": "Practice Drill",
-      "stamina": 0,
-      "chance": 1.0,
-      "count": 1
     }
   ]
 }

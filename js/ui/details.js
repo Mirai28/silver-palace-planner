@@ -16,14 +16,16 @@ function openItemDetails(slug) {
     if (n) users.push({ name: getEntity(data, entry.type, entry.ref)?.name || entry.ref, n });
   }
 
-  const sources = sourcesFor(slug, data);
+  const sources = sourcesFor(slug, data, state);
   const sourceRows = sources
     .slice(0, 12)
-    .map(
-      (s) =>
-        `<tr><td>${esc(s.where)} <span class="muted">· ${STAMINA_ICON} ${fmt(s.stamina)}</span></td><td>~${fmt(s.count)}</td></tr>`,
+    .map((s) =>
+      s.count > 0
+        ? `<tr><td>${esc(s.where)} <span class="muted">· ${STAMINA_ICON} ${fmt(s.stamina)}</span></td><td>~${fmt(s.count)}</td></tr>`
+        : `<tr><td>${esc(s.where)} <span class="muted">· ${STAMINA_ICON} ${fmt(s.stamina)}</span></td><td class="muted">not set</td></tr>`,
     )
     .join("");
+  const sourceNote = "Per-run amounts are the ones you saved through Claim.";
 
   const total = users.reduce((s, u) => s + u.n, 0);
   openModal(`
@@ -36,6 +38,7 @@ function openItemDetails(slug) {
       : `<div class="muted">Nobody in your roster needs this yet.</div>`
   }
   <div class="detail-heading">Sources</div>
+  <div class="muted">${esc(sourceNote)}</div>
   ${sourceRows ? `<table class="detail-table">${sourceRows}</table>` : `<div class="muted">No source data for this item.</div>`}
   <div class="modal-actions"><button class="btn" data-close>Close</button></div>
 `);

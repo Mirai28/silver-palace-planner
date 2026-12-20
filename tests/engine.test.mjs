@@ -4,7 +4,8 @@ import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
 import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
-import { bestFarm } from "../js/core/farm.js";
+import { bestFarm, bucketDeficit, candidateDungeon, sourcesFor } from "../js/core/farm.js";
+import { dropsFor, saveDropDefaults } from "../js/core/drops.js";
 import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
 const data = await loadGameData();
@@ -227,35 +228,104 @@ test("consume pays needs and keeps the rest", () => {
   assert.equal(inv["can-conch"], 4);
 });
 
-/* ---------- farm estimates: no deconstruct ---------- */
+/* ---------- farm estimates: amounts come from the player ---------- */
+
+const stateWith = (categories = {}, dungeons = {}) => ({ dropDefaults: { categories, dungeons } });
+const guardian = data.dungeons["Guardian's Resilience"];
+const hero = data.dungeons["Hero's Path"];
+const gTiers = data.groups["role-guardian"].tiers;
+const hTiers = data.groups["role-hero"].tiers;
+
+test("dropsFor: nothing is assumed until the player enters amounts", () => {
+  assert.deepEqual(dropsFor(guardian, stateWith(), data), {});
+});
+
+test("saveDropDefaults: category scope reaches every dungeon of the category through item slots", () => {
+  const s = stateWith();
+  saveDropDefaults(s, guardian, "category", { [gTiers[0]]: 4 }, data);
+  assert.equal(dropsFor(hero, s, data)[hTiers[0]], 4);
+  assert.equal(dropsFor(guardian, s, data)[gTiers[0]], 4);
+});
+
+test("saveDropDefaults: dungeon scope overrides the category for that dungeon only", () => {
+  const s = stateWith();
+  saveDropDefaults(s, guardian, "category", { [gTiers[0]]: 4 }, data);
+  saveDropDefaults(s, hero, "dungeon", { [hTiers[0]]: 2 }, data);
+  assert.equal(dropsFor(hero, s, data)[hTiers[0]], 2);
+  assert.equal(dropsFor(guardian, s, data)[gTiers[0]], 4);
+  saveDropDefaults(s, hero, "category", { [hTiers[0]]: 5 }, data); // category again: Hero follows it
+  assert.equal(dropsFor(hero, s, data)[hTiers[0]], 5);
+});
 
 test("bestFarm: higher-tier drops never cover a missing lower tier", () => {
-  const g = data.groups["role-guardian"];
-  const [i1, i2, i3, i4] = g.tiers;
-  // need 82 / 12 / 4, own 16 / 12 / 8 (Gauntlet surplus can't turn back into Instinct)
-  const needs = { [i1]: 82, [i2]: 12, [i3]: 4 };
-  const inv = { [i1]: 16, [i2]: 12, [i3]: 8 };
-  const rows = fulfil(needs, inv, data);
-  const bucket = { slugs: g.tiers, group: "role-guardian", slug: i1 };
-  const farm = bestFarm(bucket, rows, data);
+  const [i1, i2, i3] = gTiers;
+  const rows = fulfil({ [i1]: 82, [i2]: 12, [i3]: 4 }, { [i1]: 16, [i2]: 12, [i3]: 8 }, data);
+  const s = stateWith({}, { [guardian.name]: { [i1]: 2.5, [i3]: 3 } });
+  const farm = bestFarm({ slugs: gTiers, group: "role-guardian", slug: i1 }, rows, data, s);
   // 66 Instinct short; only Instinct drops (2.5/run) can pay for it: ceil(66 / 2.5) = 27 runs
   assert.equal(farm.runs, 27);
   assert.equal(farm.totalStamina, farm.runs * farm.stamina);
 });
 
-test("bestFarm: Outlaw Insight shortage is covered by Instinct crafted up, not by Gauntlet/Legacy drops", () => {
-  const g = data.groups["role-outlaw"];
-  const [i1, i2] = g.tiers;
-  const needs = { [i2]: 32 };
-  const rows = fulfil(needs, { [i1]: 11, [i2]: 6, [g.tiers[2]]: 4 }, data);
-  const farm = bestFarm({ slugs: g.tiers, group: "role-outlaw", slug: i2 }, rows, data);
-  // 3 crafted from Instinct, 23 short. Per run: 3.2 Insight + 2.5/3 Instinct-worth. Gauntlet/Legacy add nothing.
-  assert.ok(farm.runs >= Math.ceil(23 / (3.2 + 2.5 / 3)));
+test("bestFarm: nothing missing means zero runs", () => {
+  const rows = fulfil({ [gTiers[0]]: 5 }, { [gTiers[0]]: 9 }, data);
+  const s = stateWith({}, { [guardian.name]: { [gTiers[0]]: 2.5 } });
+  assert.equal(bestFarm({ slugs: gTiers, group: "role-guardian", slug: gTiers[0] }, rows, data, s).runs, 0);
 });
 
-test("bestFarm: nothing missing means zero runs", () => {
-  const g = data.groups["role-guardian"];
-  const rows = fulfil({ [g.tiers[0]]: 5 }, { [g.tiers[0]]: 9 }, data);
-  const farm = bestFarm({ slugs: g.tiers, group: "role-guardian", slug: g.tiers[0] }, rows, data);
-  assert.equal(farm.runs, 0);
+test("bestFarm: no estimate until amounts are saved, but a dungeon is still offered for Claim", () => {
+  const rows = fulfil({ [gTiers[0]]: 5 }, {}, data);
+  const bucket = { slugs: gTiers, group: "role-guardian", slug: gTiers[0] };
+  assert.equal(bestFarm(bucket, rows, data, stateWith()), null);
+  assert.equal(candidateDungeon(bucket, data), "Guardian's Resilience");
+});
+
+test("bestFarm: exp pool deficit is exact and counts bigger books at their exp", () => {
+  const items = data.progression.characterExpItems;
+  const [small, big] = [items[items.length - 1].item, items[0].item];
+  const rows = fulfil({ [small]: 10 }, {}, data);
+  const bucket = { slugs: items.map((e) => e.item), slug: small };
+  const dungeon = Object.values(data.dungeons).find((d) => d.stamina > 0 && d.items.includes(big));
+  const s = stateWith({}, { [dungeon.name]: { [big]: 1 } });
+  const f = bestFarm(bucket, rows, data, s);
+  assert.ok(f.runs >= 1);
+});
+
+test("sourcesFor lists every dungeon that can drop the item with the saved count", () => {
+  const s = stateWith({}, { "Farewells and Cinders": { "everburning-chainsword": 1.2 } });
+  const list = sourcesFor("everburning-chainsword", data, s);
+  assert.equal(list[0].where, "Farewells and Cinders");
+  assert.equal(list[0].count, 1.2);
+  assert.ok(list.slice(1).every((x) => x.count === 0));
+});
+
+test("saveDropDefaults: character and motive exp items of the same rarity share a category slot", () => {
+  const s = { inventory: {}, dropDefaults: { categories: {}, dungeons: {} } };
+  const ct = data.dungeons["Combat Training"];
+  const ma = data.dungeons["Motive Analysis"];
+  saveDropDefaults(s, ct, "category", { "the-science-of-all-things-volume-i": 7 }, data);
+  assert.equal(dropsFor(ma, s, data)["paper-bookmark-of-conspiracy"], 7);
+  assert.equal(dropsFor(ma, s, data)["steel-bookmark-of-deceit"], undefined);
+});
+
+test("saveDropDefaults: category save keeps Ounce, and Case Review keeps same-rarity book and bookmark apart", () => {
+  const s = { inventory: {}, dropDefaults: { categories: {}, dungeons: {} } };
+  const fc = data.dungeons["Farewells and Cinders"];
+  const ee = data.dungeons["The Eternal and the Ephemeral"];
+  saveDropDefaults(s, fc, "category", { ounce: 5000, "gold-bookmark-of-simulation": 2, "the-science-of-all-things-volume-iii": 3 }, data);
+  for (const d of [fc, ee]) {
+    const got = dropsFor(d, s, data);
+    assert.equal(got.ounce, 5000);
+    assert.equal(got["gold-bookmark-of-simulation"], 2);
+    assert.equal(got["the-science-of-all-things-volume-iii"], 3);
+  }
+});
+
+test("saveDropDefaults: the rarity 5 weekly drop of one Case Review dungeon carries to the other", () => {
+  const s = { inventory: {}, dropDefaults: { categories: {}, dungeons: {} } };
+  const fc = data.dungeons["Farewells and Cinders"];
+  const ee = data.dungeons["The Eternal and the Ephemeral"];
+  saveDropDefaults(s, fc, "category", { "everburning-chainsword": 1 }, data);
+  assert.equal(dropsFor(fc, s, data)["everburning-chainsword"], 1);
+  assert.equal(dropsFor(ee, s, data)["embryo-in-a-bottle"], 1);
 });

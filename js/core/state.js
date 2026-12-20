@@ -6,6 +6,7 @@
  *   version: 2,
  *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled? }],
  *   inventory: { [itemSlug]: number },
+ *   dropDefaults: { categories, dungeons }   // per-run drop amounts the player entered, see core/drops.js
  *   nextId:    number,
  *   collapsed: string[]   // ids of collapsed sections
  *   trust:     { chars, priority, log, totalGiven, totalDates, totalDate }   // gift tracker, see core/trust.js
@@ -16,12 +17,12 @@
 import { freshTrust } from "./trust.js";
 
 const STORAGE_KEY = "silver_palace_planner_v1";
-const STATE_VERSION = 3; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added
+const STATE_VERSION = 5; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added; 4: crisisLevel; 5: dropDefaults replaces crisisLevel
 
 const listeners = new Set();
 
 function fresh() {
-  return { version: STATE_VERSION, roster: [], inventory: {}, nextId: 1, collapsed: [], trust: freshTrust() };
+  return { version: STATE_VERSION, roster: [], inventory: {}, dropDefaults: { categories: {}, dungeons: {} }, nextId: 1, collapsed: [], trust: freshTrust() };
 }
 
 let state = fresh();
@@ -46,6 +47,9 @@ function migrate(raw) {
   if (!Array.isArray(s.roster)) s.roster = [];
   if (!s.inventory || typeof s.inventory !== "object") s.inventory = {};
   if (!Array.isArray(s.collapsed)) s.collapsed = [];
+  delete s.crisisLevel;
+  const isMap = (o) => o && typeof o === "object" && !Array.isArray(o);
+  s.dropDefaults = { categories: isMap(s.dropDefaults?.categories) ? s.dropDefaults.categories : {}, dungeons: isMap(s.dropDefaults?.dungeons) ? s.dropDefaults.dungeons : {} };
   if (!s.trust || typeof s.trust !== "object" || Array.isArray(s.trust)) s.trust = freshTrust();
   s.nextId = Math.max(Number(s.nextId) || 1, ...s.roster.map((e) => (Number(e.id) || 0) + 1));
   s.version = STATE_VERSION;

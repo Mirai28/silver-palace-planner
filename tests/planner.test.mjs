@@ -19,10 +19,10 @@ const sortedIn = (id, slugs) => [...slugs].sort(compareItems(section(id), data))
 
 /* ---------- material sections ---------- */
 
-test("sections: Weekly Materials comes right after Special Materials", () => {
+test("sections: Case Review comes right after Shop Materials", () => {
   const ids = data.sections.map((s) => s.id);
   assert.equal(ids.indexOf("weekly"), ids.indexOf("special") + 1);
-  assert.equal(section("weekly").title, "Weekly Materials");
+  assert.equal(section("weekly").title, "Case Review");
 });
 
 test("sections: Twin Argent Strands and the motive keys are Special, the other two are Weekly", () => {
@@ -30,10 +30,10 @@ test("sections: Twin Argent Strands and the motive keys are Special, the other t
   const weekly = section("weekly").kinds;
   assert.ok(special.includes(data.items["twin-argent-strands"].kind));
   for (const k of ["bronze-key-of-acquaintance", "silver-key-of-perception", "gold-key-of-enlightenment"]) {
-    assert.ok(special.includes(data.items[k].kind), `${k} should be in Special Materials`);
+    assert.ok(special.includes(data.items[k].kind), `${k} should be in Shop Materials`);
   }
   for (const w of ["everburning-chainsword", "embryo-in-a-bottle"]) {
-    assert.ok(weekly.includes(data.items[w].kind), `${w} should be in Weekly Materials`);
+    assert.ok(weekly.includes(data.items[w].kind), `${w} should be in Case Review`);
   }
   assert.equal(
     data.sections.some((s) => s.id === "key"),
@@ -51,7 +51,7 @@ test("sections: every item is shown in exactly one section", () => {
 
 /* ---------- ordering ---------- */
 
-test("order: Special Materials lists Twin Argent Strands, then keys by rarity (Gold, Silver, Bronze)", () => {
+test("order: Shop Materials lists Twin Argent Strands, then keys by rarity (Gold, Silver, Bronze)", () => {
   const slugs = ["gold-key-of-enlightenment", "twin-argent-strands", "silver-key-of-perception", "bronze-key-of-acquaintance"];
   assert.deepEqual(sortedIn("special", slugs), ["twin-argent-strands", "gold-key-of-enlightenment", "silver-key-of-perception", "bronze-key-of-acquaintance"]);
 });

@@ -7,7 +7,8 @@ data/**/*.json ─► core/data.js (fetchReader, loadData, slot resolution)
  (settings)         ▲ uses levels.js (checkpoints, exp → items)
                     │
  inventory ──────► core/fulfillment.js ──► per-item rows (need/have/short/craft)
-                    ▲ uses tiers.js (3:1 crafting solver), farm.js (stamina estimate)
+                    ▲ uses tiers.js (3:1 crafting solver), farm.js (stamina estimate from the
+                      per-run amounts the player saved, see drops.js)
 
 core/trust.js  Gifts tab logic (levels, daily limits, projections); state lives in state.trust
 core/state.js  localStorage + export/import      js/ui/*  render strings → panels

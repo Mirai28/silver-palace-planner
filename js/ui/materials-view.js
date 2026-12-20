@@ -7,31 +7,40 @@
  * Tiered groups and exp items are shown highest tier first.
  */
 
-import { bestFarm, bucketDeficit, bucketsFor, daysToFinish } from "../core/farm.js";
+import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon, daysToFinish } from "../core/farm.js";
 import { collapsible, ctx, entityImg, matCard, STAMINA_ICON } from "./components.js";
 import { esc, fmt } from "./dom.js";
 
 const STAMINA_PER_DAY = (24 * 60) / 6; // regenerates 1 every 6 minutes
-/** Farm hint for one bucket: { where, sub or html, cls, tip }, or null when nothing is needed. `where` is the dungeon name without its level. */
+const NEEDS_AMOUNTS = "Enter drop amounts with Claim for an estimate";
+
+/**
+ * Farm hint for one bucket: { dungeon?, where, sub or html, cls, tip, note? }, or null when nothing is needed.
+ * The estimate uses the per-run amounts the player saved through Claim; with none saved the card only offers Claim.
+ * `note` marks a message that must keep the card visible even in single-item sections.
+ */
 function farmLine(bucket, rows) {
-  const { data } = ctx;
+  const { data, state } = ctx;
   const deficit = bucketDeficit(bucket, rows, data);
   const needed = bucket.slugs.some((s) => rows[s]?.need > 0);
   if (!needed) return null;
-  const farm = bestFarm(bucket, rows, data);
-  const dungeonName = (f) => f.where.replace(/\s+(?:[IVXL]+|\d+)$/, "");
+  const farm = bestFarm(bucket, rows, data, state);
   // Done: keep the dungeon card (title, Claim) so it doesn't change shape, and swap the estimate for "Complete".
-  if (deficit === 0) return farm ? { dungeon: farm.where, where: dungeonName(farm), sub: "Complete", cls: " complete" } : { sub: "Complete", cls: " complete" };
-  if (!farm) return null; // not farmable in a stamina dungeon: show no estimate
+  if (deficit === 0) return farm ? { dungeon: farm.where, where: farm.where, sub: "Complete", cls: " complete" } : { sub: "Complete", cls: " complete" };
+  if (!farm) {
+    // no amounts saved for any dungeon that drops this: offer Claim on the cheapest candidate
+    const name = candidateDungeon(bucket, data);
+    return name ? { dungeon: name, where: name, sub: NEEDS_AMOUNTS, cls: " unset", note: true } : null;
+  }
   const weekly = data.items[bucket.slugs[0]]?.kind === "weekly";
   const time = weekly ? Math.ceil(farm.runs / 3) : daysToFinish(farm.totalStamina, STAMINA_PER_DAY); // weekly: 3 claims a week
   const unit = weekly ? "week" : "day";
   return {
     dungeon: farm.where,
-    where: dungeonName(farm),
+    where: farm.where,
     html: `x${fmt(farm.runs)} | ${STAMINA_ICON} ${fmt(farm.totalStamina)} | ${fmt(time)} ${unit}${time === 1 ? "" : "s"}`,
     cls: "",
-    tip: "Approximate: best-yield level, average drops",
+    tip: `Approximate: ${farm.where}, average drops per run from the amounts you saved`,
   };
 }
 
@@ -70,7 +79,7 @@ function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", w
         const grid = displaySlugs(b).map((s) => matCard(s, rows[s] || { need: 0 })).join("");
         const f = farm ? farmLine(b, rows) : null;
         // one item per bucket with no farm hint: the card already shows the item name, so skip the outer card
-        if (section.perItem && !f?.dungeon) return grid;
+        if (section.perItem && !f?.dungeon && !f?.note) return grid;
         const head = esc(f?.where || b.title); // dungeon name; group title only when there is none
         // one Claim per dungeon: opens the run-rewards modal
         const claim = f?.dungeon
