@@ -31,17 +31,17 @@
     ]
   },
   {
-    "id": "role",
-    "title": "Method Mastery",
-    "kinds": [
-      "role"
-    ]
-  },
-  {
     "id": "element",
     "title": "Potential Exploration",
     "kinds": [
       "element"
+    ]
+  },
+  {
+    "id": "role",
+    "title": "Method Mastery",
+    "kinds": [
+      "role"
     ]
   },
   {
@@ -56,6 +56,8 @@
     "title": "Regional Materials",
     "kinds": [
       "regional"
-    ]
+    ],
+    "perItem": true,
+    "showWho": true
   }
 ]

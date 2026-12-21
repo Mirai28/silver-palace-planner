@@ -4,8 +4,8 @@ import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
 import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
-import { bestFarm, bucketDeficit, candidateDungeon, sourcesFor } from "../js/core/farm.js";
-import { dropsFor, saveDropDefaults } from "../js/core/drops.js";
+import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon, sourcesFor } from "../js/core/farm.js";
+import { categoryAmount, categorySlots, clearDropDefaults, dropSource, dropsFor, followCategory, saveDropDefaults, setCategoryAmount, setDungeonAmount } from "../js/core/drops.js";
 import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
 const data = await loadGameData();
@@ -328,4 +328,53 @@ test("saveDropDefaults: the rarity 5 weekly drop of one Case Review dungeon carr
   saveDropDefaults(s, fc, "category", { "everburning-chainsword": 1 }, data);
   assert.equal(dropsFor(fc, s, data)["everburning-chainsword"], 1);
   assert.equal(dropsFor(ee, s, data)["embryo-in-a-bottle"], 1);
+});
+
+test("drop amounts tab: categorySlots lists one entry per shared slot, with every item that uses it", () => {
+  const daily = categorySlots("daily-routine", data);
+  const slots = Object.fromEntries(daily.map((x) => [x.slot, x.slugs]));
+  assert.deepEqual(slots["exp-r2"], ["the-science-of-all-things-volume-i", "paper-bookmark-of-conspiracy"]);
+  assert.ok(slots.ounce && !("exp-r1" in slots));
+  const review = categorySlots("case-review", data).map((x) => x.slot);
+  assert.ok(review.includes("weekly-r5") && review.includes("gold-bookmark-of-simulation") && review.includes("the-science-of-all-things-volume-iii"));
+});
+
+test("drop amounts tab: category and dungeon edits, sources, follow category and clear", () => {
+  const s = { inventory: {}, dropDefaults: { categories: {}, dungeons: {} } };
+  const ct = data.dungeons["Combat Training"];
+  const ma = data.dungeons["Motive Analysis"];
+  setCategoryAmount(s, "daily-routine", "ounce", ["ounce"], 5000);
+  assert.equal(categoryAmount(s, "daily-routine", "ounce", ["ounce"]), 5000);
+  assert.deepEqual(dropSource(ct, s, data, "ounce"), { value: 5000, source: "category" });
+  setDungeonAmount(s, ct, "ounce", 7000);
+  assert.deepEqual(dropSource(ct, s, data, "ounce"), { value: 7000, source: "own" });
+  assert.deepEqual(dropSource(ma, s, data, "ounce"), { value: 5000, source: "category" }); // other dungeon still follows
+  setCategoryAmount(s, "daily-routine", "ounce", ["ounce"], 6000);
+  assert.equal(dropSource(ct, s, data, "ounce").value, 7000); // own amount survives a category edit
+  followCategory(s, ct);
+  assert.deepEqual(dropSource(ct, s, data, "ounce"), { value: 6000, source: "category" });
+  setDungeonAmount(s, ct, "ounce", 1);
+  setDungeonAmount(s, ct, "ounce", null); // empty field clears it and leaves no empty entry behind
+  assert.equal(s.dropDefaults.dungeons["Combat Training"], undefined);
+  setCategoryAmount(s, "daily-routine", "ounce", ["ounce"], null);
+  assert.equal(dropSource(ct, s, data, "ounce").source, "none");
+  setCategoryAmount(s, "daily-routine", "ounce", ["ounce"], 1);
+  clearDropDefaults(s);
+  assert.deepEqual(s.dropDefaults, { categories: {}, dungeons: {} });
+});
+
+test("drop amounts tab: an amount saved under an item name before exp slots existed still shows, and is replaced on edit", () => {
+  const s = { inventory: {}, dropDefaults: { categories: { "daily-routine": { "the-science-of-all-things-volume-i": 3 } }, dungeons: {} } };
+  const slugs = ["the-science-of-all-things-volume-i", "paper-bookmark-of-conspiracy"];
+  assert.equal(categoryAmount(s, "daily-routine", "exp-r2", slugs), 3);
+  setCategoryAmount(s, "daily-routine", "exp-r2", slugs, 4);
+  assert.deepEqual(s.dropDefaults.categories["daily-routine"], { "exp-r2": 4 });
+});
+
+test("regional materials get one card per item, so each shows only its own owners", () => {
+  const section = data.sections.find((s) => s.id === "regional");
+  const needs = { "golden-bough-mistletoe": 93, "can-conch": 93, "recyclable-whitesand": 93 };
+  const buckets = bucketsFor(section, needs, data);
+  assert.deepEqual(buckets.map((b) => b.slugs.length), [1, 1, 1]);
+  assert.equal(section.showWho, true);
 });

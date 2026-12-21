@@ -78,14 +78,14 @@ function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", w
       .map((b) => {
         const grid = displaySlugs(b).map((s) => matCard(s, rows[s] || { need: 0 })).join("");
         const f = farm ? farmLine(b, rows) : null;
-        // one item per bucket with no farm hint: the card already shows the item name, so skip the outer card
-        if (section.perItem && !f?.dungeon && !f?.note) return grid;
-        const head = esc(f?.where || b.title); // dungeon name; group title only when there is none
+        const faces = who ? whoNeeds(who, b) : "";
+        // one item per bucket with no farm hint: the card already shows the item name, so skip the outer card (unless it has avatars to show)
+        if (section.perItem && !f?.dungeon && !f?.note && !(section.showWho && faces)) return grid;
+        const head = f?.where ? esc(f.where) : section.perItem ? "" : esc(b.title); // dungeon name; group title only when there is none, and never the item name again
         // one Claim per dungeon: opens the run-rewards modal
         const claim = f?.dungeon
           ? `<button class="mat-claim" data-action="claim" data-where="${esc(f.dungeon)}" title="Log a run of ${esc(f.dungeon)}">Claim</button>`
           : "";
-        const faces = who ? whoNeeds(who, b) : "";
         return `<div class="domain-card">
         ${faces ? `<div class="domain-card-who">${faces}</div>` : ""}
         ${head ? `<div class="domain-card-name">${head}</div>` : ""}

@@ -7,7 +7,7 @@ Slugs (`rectified-ferrugo-concentrate`) are the ids used everywhere; `gameId` fi
 | File | What |
 |---|---|
 | `materials.json` | `items` (slug → name, kind, rarity, gameId, group) and `groups` (ordered tiers that craft up at `craftRatio`:1) |
-| `sections.json` | Order/titles of the material sections in the UI; which `kind`s go in each |
+| `sections.json` | Order/titles of the material sections in the UI; which `kind`s go in each. `perItem` gives every item its own card; `showWho` adds the avatars of who needs it |
 | `dungeons.json` | One entry per dungeon: optional `category`, `stamina`, and `items` (the item slugs it can drop). No amounts: the player enters per-run amounts through Claim (see `js/core/drops.js`) |
 | `rules/categories.json` | Dungeon category id → display name; a dungeon's `category` must be a key here |
 | `rules/progression.json` | Level cap, ascension levels, exp curves per rarity, exp items |
