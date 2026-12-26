@@ -15,6 +15,7 @@ const IMG = {
   item: (slug) => `assets/img/items/${slug}.png`,
   epiphany: (id) => `assets/img/epiphanies/${id}.png`,
   implement: (id) => `assets/img/implements/${id}.png`,
+  implementSet: (id) => `assets/img/implement-sets/${id}.png`,
 };
 
 /** <img> that swaps itself for a lettered placeholder if the file is missing (see main.js). */
@@ -52,6 +53,11 @@ function epiphanyImg(epi) {
 
 function implementImg(piece) {
   return img(IMG.implement(piece.id), piece.name);
+}
+
+/** A whole implement set's own icon (not one of its pieces). */
+function implementSetImg(set) {
+  return img(IMG.implementSet(set.id), set.name);
 }
 
 const STAMINA_ICON = `<img class="stamina-icon" src="assets/img/stamina.png" alt="stamina">`;
@@ -165,4 +171,4 @@ function rangeRow(kind, key, options, from, to) {
 </div>`;
 }
 
-export { imgFailed, imgLoaded, ctx, IMG, STAMINA_ICON, img, entityImg, faceChip, wishFaces, whoStrip, domainCard, domainSection, cardIcon, epiphanyImg, implementImg, roleTag, elementTag, stars, collapsible, matCard, inventoryInput, select, rangeRow };
+export { imgFailed, imgLoaded, ctx, IMG, STAMINA_ICON, img, entityImg, faceChip, wishFaces, whoStrip, domainCard, domainSection, cardIcon, epiphanyImg, implementImg, implementSetImg, roleTag, elementTag, stars, collapsible, matCard, inventoryInput, select, rangeRow };

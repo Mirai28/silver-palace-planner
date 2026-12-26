@@ -8,7 +8,7 @@
  */
 import { setImplement, setImplementPieceDone, overhaulGroups } from "../core/implements.js";
 import * as store from "../core/state.js";
-import { collapsible, ctx, implementImg, wishFaces } from "./components.js";
+import { collapsible, ctx, implementImg, implementSetImg, wishFaces } from "./components.js";
 import { esc } from "./dom.js";
 import { comboHtml } from "./epiphanies.js";
 import { nav } from "./nav.js";
@@ -25,8 +25,8 @@ function pieceRow(entry, piece, slotName) {
 </div>`;
 }
 
-/** A set's dropdown icon is the image of its Head piece. */
-const setIcon = (set) => implementImg(set.pieces.find((p) => p.slot === "head") ?? set.pieces[0]);
+/** A set's dropdown icon is the set's own icon (assets/img/implement-sets/<set-id>.png). */
+const setIcon = implementSetImg;
 
 /** The Implement row for the Gear column of a character's editor. */
 function implementRow(entry) {
