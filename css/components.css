@@ -492,12 +492,16 @@ body.roster-dragging * {
 .methods-nodes { border-left: 1px solid var(--border); background: radial-gradient(ellipse at 50% 0%, rgba(126, 184, 201, 0.07), transparent 65%); }
 .methods-gear { border-left: 1px solid var(--border); }
 .methods-head { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-.methods:not(.single) .upgrade-grid { grid-template-columns: 1fr; gap: 0; }
+.methods:not(.single) .upgrade-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .methods:not(.single) .upgrade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 8px 0; }
 .methods:not(.single) .upgrade-row:last-child { border-bottom: 0; }
 .methods:not(.single) .upgrade-row-sub { min-height: 0; margin: 0; }
+.methods:not(.single) .upgrade-row { min-width: 0; }
 .methods:not(.single) .upgrade-row-text { flex: 1; min-width: 0; }
-.methods .fan-board { margin: 0 auto; }
+.methods-nodes { display: flex; flex-direction: column; }
+/* the fan keeps a fixed, comfortable size (about 60px nodes) and is pinned to the top of the column, so it never moves when the Gear column grows (e.g. picking an Implement set) */
+.methods .fan-scroll { flex: 1; display: flex; align-items: flex-start; justify-content: center; min-height: 0; margin-bottom: 0; padding-top: 34px; }
+.methods .fan-board { min-width: 0; }
 @media (max-width: 1100px) {
   .methods:not(.single) { grid-template-columns: minmax(250px, 340px) 1fr; }
   .methods-gear { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
@@ -506,18 +510,20 @@ body.roster-dragging * {
   .methods { grid-template-columns: 1fr; }
   .methods:not(.single) { grid-template-columns: 1fr; }
   .methods-nodes { border-left: 0; border-top: 1px solid var(--border); }
+  .methods .fan-scroll { padding-top: 6px; } /* stacked: nothing to line up with */
 }
 
 /* ---- stat nodes: skill-tree fan ---- */
 .fan-scroll { overflow-x: auto; margin-bottom: 6px; }
-.fan-board { position: relative; width: 100%; max-width: 800px; min-width: 460px; aspect-ratio: 1000 / 400; container-type: inline-size; }
-.fan-rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fan-board { --d: calc(12cqw - 1px); --r: calc(var(--d) / 2); position: relative; width: 100%; max-width: 500px; min-width: 380px; aspect-ratio: 500 / 240; container-type: inline-size; }
+.fan-rings { left: var(--r); top: var(--r); width: calc(100% - var(--d)); height: calc(100% - var(--d)); }
+.fan-rings { position: absolute; overflow: visible; }
 .fan-line { stroke: rgba(150, 160, 200, 0.28); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fan-line.lit { stroke: #dfe6ff; stroke-width: 2.5; filter: drop-shadow(0 0 3px rgba(170, 190, 255, 0.9)); }
 
 .fan-node {
   position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
-  width: 7.4cqw; height: 7.4cqw; display: grid; place-items: center; padding: 0; cursor: pointer;
+  width: var(--d); height: var(--d); display: grid; place-items: center; padding: 0; cursor: pointer;
   background: rgba(40, 46, 70, 0.7); border: 2px solid #3b4466; color: #6f7899;
   transition: transform 0.15s, box-shadow 0.2s;
 }

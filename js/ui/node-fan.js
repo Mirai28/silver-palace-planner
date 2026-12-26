@@ -48,28 +48,19 @@ function nodeSection(owner, settings, { states: given, attrs } = {}) {
   const skills = owner.skills || [];
   const B = Math.max(1, skills.length);
   const counts = branchCounts(template.length, B);
-  const W = 1000,
-    Y0 = 70,
-    H = 400; // crop the viewBox to just the node area
-  const ty = (y) => ((y - Y0) / H) * 100;
-  const orbs = Array.from({ length: B }, (_, b) => {
-    const f = B === 1 ? 0.5 : b / (B - 1);
-    const c = f - 0.5;
-    return { x: 120 + f * 760, y: 515 + (1 - 4 * c * c) * 100, ex: 120 + f * 760, ey: 50 };
-  });
+  // Positions are fractions (0-1) of the board's inner area. The area is inset by a node radius (--r), so the
+  // outer nodes sit flush with the edges and the fan fills whatever box it is given.
+  const tiers = Math.max(...counts);
   // tier-major assignment of node indexes to branches
   const slots = Array.from({ length: B }, () => []);
   for (let tier = 0, next = 0; next < template.length; tier++)
     for (let b = 0; b < B && next < template.length; b++) if (counts[b] > tier) slots[b].push(next++);
 
-  const tiers = Math.max(...counts);
-  const rowGap = tiers > 1 ? 270 / (tiers - 1) : 0;
   let lines = "",
     nodes = "";
   slots.forEach((idxs, b) => {
-    const o = orbs[b];
-    const pt = (k) => ({ x: o.x, y: 410 - k * rowGap }); // same tier = same height in every column
-    const pts = idxs.map((_, k) => pt(k));
+    const fx = B === 1 ? 0.5 : b / (B - 1);
+    const pts = idxs.map((_, k) => ({ x: fx, y: tiers > 1 ? 1 - k / (tiers - 1) : 0.5 })); // same tier = same height in every column
     pts.forEach((q, k) => {
       if (!k) return;
       const lit = states[idxs[k]] && states[idxs[k - 1]] ? " lit" : "";
@@ -81,14 +72,14 @@ function nodeSection(owner, settings, { states: given, attrs } = {}) {
         .map((c) => (c.item === data.progression.currency ? `${fmt(c.count)} Ounce` : `${fmt(c.count)}× ${esc(data.items[c.item].name)}`))
         .join("<br>");
       const p = pts[k];
-      nodes += `<button class="fan-node state-${states[ix]}" style="left:${p.x / 10}%;top:${ty(p.y)}%" ${attrs ? attrs(ix, states[ix]) : `data-action="cycle-node" data-index="${ix}"`} aria-label="Node ${ix + 1}: ${esc(node?.stat || "Stat")}, ${NODE_LABEL[states[ix]] || "locked"}">
+      nodes += `<button class="fan-node state-${states[ix]}" style="left:calc(var(--r) + (100% - 2 * var(--r)) * ${p.x});top:calc(var(--r) + (100% - 2 * var(--r)) * ${p.y})" ${attrs ? attrs(ix, states[ix]) : `data-action="cycle-node" data-index="${ix}"`} aria-label="Node ${ix + 1}: ${esc(node?.stat || "Stat")}, ${NODE_LABEL[states[ix]] || "locked"}">
       ${statIcon(node?.stat)}
-      <span class="fan-tip ${p.y < 190 ? "down" : ""}"><b>${esc(node?.stat || "Stat")} +${esc(node?.value ?? "?")}%</b>${cost}<em>${NODE_LABEL[states[ix]] || "Not unlocked"}</em></span>
+      <span class="fan-tip ${p.y < 0.3 ? "down" : ""}"><b>${esc(node?.stat || "Stat")} +${esc(node?.value ?? "?")}%</b>${cost}<em>${NODE_LABEL[states[ix]] || "Not unlocked"}</em></span>
     </button>`;
     });
   });
   return `<div class="fan-scroll"><div class="fan-board">
-    <svg class="fan-rings" viewBox="0 ${Y0} ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}
+    <svg class="fan-rings" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}
   </div></div>`;
 }
 
