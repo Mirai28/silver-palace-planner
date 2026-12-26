@@ -8,7 +8,7 @@
  */
 
 import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon, daysToFinish } from "../core/farm.js";
-import { collapsible, ctx, entityImg, matCard, STAMINA_ICON } from "./components.js";
+import { ctx, domainCard, domainSection, faceChip, matCard, STAMINA_ICON } from "./components.js";
 import { esc, fmt } from "./dom.js";
 
 const STAMINA_PER_DAY = (24 * 60) / 6; // regenerates 1 every 6 minutes
@@ -56,7 +56,7 @@ function whoNeeds(who, bucket) {
       const key = `${w.type}:${w.owner.id}`;
       return !seen.has(key) && seen.add(key);
     })
-    .map((w) => `<span class="domain-card-face" title="${esc(w.owner.name)}">${entityImg(w.type, w.owner)}</span>`)
+    .map((w) => faceChip(w.type, w.owner, w.id))
     .join("");
 }
 
@@ -69,7 +69,7 @@ function displaySlugs(bucket) {
 /**
  * @param {Record<string,number>} needs
  * @param {Record<string,object>} rows   from fulfil()
- * @param {{ farm?: boolean, idPrefix?: string, who?: {type:string, owner:object, needs:Record<string,number>}[] }} opts
+ * @param {{ farm?: boolean, idPrefix?: string, who?: {id:number, type:string, owner:object, needs:Record<string,number>}[] }} opts
  */
 function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", who = null } = {}) {
   let html = "";
@@ -86,16 +86,11 @@ function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", w
         const claim = f?.dungeon
           ? `<button class="mat-claim" data-action="claim" data-where="${esc(f.dungeon)}" title="Log a run of ${esc(f.dungeon)}">Claim</button>`
           : "";
-        return `<div class="domain-card">
-        ${faces ? `<div class="domain-card-who">${faces}</div>` : ""}
-        ${head ? `<div class="domain-card-name">${head}</div>` : ""}
-        ${f ? `<div class="domain-card-estimate${f.cls}"${f.tip ? ` title="${esc(f.tip)}"` : ""}>${f.html || esc(f.sub)}</div>` : ""}
-        <div class="mat-card-grid">${grid}</div>
-        ${claim}
-      </div>`;
+        const estimate = f ? `<div class="domain-card-estimate${f.cls}"${f.tip ? ` title="${esc(f.tip)}"` : ""}>${f.html || esc(f.sub)}</div>` : "";
+        return domainCard({ who: faces, name: head, estimate, body: grid, footer: claim });
       })
       .join("");
-    if (cards) html += collapsible(`${idPrefix}-${section.id}`, section.title, `<div class="domain-list">${cards}</div>`);
+    if (cards) html += domainSection(`${idPrefix}-${section.id}`, section.title, cards);
   }
   return html;
 }

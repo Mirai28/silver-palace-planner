@@ -1,0 +1,180 @@
+{
+  "slots": [
+    {"id": "head", "name": "Head"},
+    {"id": "neck", "name": "Neck"},
+    {"id": "secondary-weapon", "name": "Secondary Weapon"},
+    {"id": "accessory", "name": "Accessory"}
+  ],
+  "dungeons": [
+    {"id": "wolf-kings-hunt", "title": "Wolf King's Hunt", "sets": ["embers-and-flame", "cogs-of-the-city"]},
+    {"id": "superintendence", "title": "Superintendence", "sets": ["hey-jack", "the-hunter-and-the-hunted"]},
+    {"id": "rebels-turmoil", "title": "Rebels' Turmoil", "sets": ["to-serve-and-protect", "elitism"]},
+    {"id": "stonefall-artillery", "title": "Stonefall Artillery", "sets": ["queens-divine-right", "illusion-of-life"]},
+    {"id": "foreign-challenge", "title": "Foreign Challenge", "sets": ["city-grime-alliance", "retainers-code"]},
+    {"id": "knightly-joust", "title": "Knightly Joust", "sets": ["the-pre-argent-light", "hippocratic-oath"]},
+    {"id": "fleeting-lamplight", "title": "Fleeting Lamplight", "sets": ["centuries-of-wisdom", "seance-whispers"]},
+    {"id": "the-fugitives-ploy", "title": "The Fugitive's Ploy", "sets": ["flora-and-fate", "born-with-a-silver-spoon"]}
+  ],
+  "sets": [
+    {
+      "id": "embers-and-flame",
+      "name": "Embers and Flame",
+      "pieces": [
+        {"slot": "head", "id": "death-is-now-the-phoenix-nest", "name": "Death Is Now the Phoenix' Nest"},
+        {"slot": "neck", "id": "eyes-of-flickering-flame", "name": "Eyes of Flickering Flame"},
+        {"slot": "secondary-weapon", "id": "soul-shaking-blaze", "name": "Soul-Shaking Blaze"},
+        {"slot": "accessory", "id": "to-wait-or-to-hope", "name": "To Wait, or to Hope"}
+      ]
+    },
+    {
+      "id": "cogs-of-the-city",
+      "name": "Cogs of the City",
+      "pieces": [
+        {"slot": "head", "id": "non-dustproof-dust-cap", "name": "Non-Dustproof Dust Cap"},
+        {"slot": "neck", "id": "non-absorbent-towel", "name": "Non-Absorbent Towel"},
+        {"slot": "secondary-weapon", "id": "non-turnable-wrench", "name": "Non-Turnable Wrench"},
+        {"slot": "accessory", "id": "non-insulated-lunch-box", "name": "Non-Insulated Lunch Box"}
+      ]
+    },
+    {
+      "id": "hey-jack",
+      "name": "Hey, Jack",
+      "pieces": [
+        {"slot": "head", "id": "the-blind-man", "name": "The Blind Man"},
+        {"slot": "neck", "id": "the-wisher", "name": "The Wisher"},
+        {"slot": "secondary-weapon", "id": "the-debt-collector", "name": "The Debt Collector"},
+        {"slot": "accessory", "id": "the-cheater", "name": "The Cheater"}
+      ]
+    },
+    {
+      "id": "the-hunter-and-the-hunted",
+      "name": "The Hunter and the Hunted",
+      "pieces": [
+        {"slot": "head", "id": "hunters-shadow", "name": "Hunter's Shadow"},
+        {"slot": "neck", "id": "drawing-in-the-net", "name": "Drawing in the Net"},
+        {"slot": "secondary-weapon", "id": "a-reckoning-of-blood", "name": "A Reckoning of Blood"},
+        {"slot": "accessory", "id": "winner-eats-all", "name": "Winner Eats All"}
+      ]
+    },
+    {
+      "id": "to-serve-and-protect",
+      "name": "To Serve and Protect",
+      "pieces": [
+        {"slot": "head", "id": "defender-of-justice", "name": "Defender of Justice"},
+        {"slot": "neck", "id": "upholder-of-order", "name": "Upholder of Order"},
+        {"slot": "secondary-weapon", "id": "crusher-of-evil", "name": "Crusher of Evil"},
+        {"slot": "accessory", "id": "eradicator-of-the-lawless", "name": "Eradicator of the Lawless"}
+      ]
+    },
+    {
+      "id": "elitism",
+      "name": "Elitism",
+      "pieces": [
+        {"slot": "head", "id": "age-of-technology", "name": "Age of Technology"},
+        {"slot": "neck", "id": "innovation-led-future", "name": "Innovation-Led Future"},
+        {"slot": "secondary-weapon", "id": "industry-of-glory", "name": "Industry of Glory"},
+        {"slot": "accessory", "id": "ultimate-efficiency", "name": "Ultimate Efficiency"}
+      ]
+    },
+    {
+      "id": "queens-divine-right",
+      "name": "Queen's Divine Right",
+      "pieces": [
+        {"slot": "head", "id": "the-monarch-as-state", "name": "The Monarch as State"},
+        {"slot": "neck", "id": "foxs-cunning-lions-might", "name": "Fox's Cunning, Lion's Might"},
+        {"slot": "secondary-weapon", "id": "terror-over-adoration", "name": "Terror Over Adoration"},
+        {"slot": "accessory", "id": "fear-not-cruelty", "name": "Fear Not Cruelty"}
+      ]
+    },
+    {
+      "id": "illusion-of-life",
+      "name": "Illusion of Life",
+      "pieces": [
+        {"slot": "head", "id": "swirling-thoughts", "name": "Swirling Thoughts"},
+        {"slot": "neck", "id": "journey-of-the-argent-strand", "name": "Journey of the Argent Strand"},
+        {"slot": "secondary-weapon", "id": "time-cycle", "name": "Time Cycle"},
+        {"slot": "accessory", "id": "conscious-echoes", "name": "Conscious Echoes"}
+      ]
+    },
+    {
+      "id": "city-grime-alliance",
+      "name": "City Grime Alliance",
+      "pieces": [
+        {"slot": "head", "id": "individual-struggles", "name": "Individual Struggles"},
+        {"slot": "neck", "id": "at-home-in-the-storm", "name": "At Home in the Storm"},
+        {"slot": "secondary-weapon", "id": "rousing-fanfare", "name": "Rousing Fanfare"},
+        {"slot": "accessory", "id": "breaking-stories", "name": "Breaking Stories"}
+      ]
+    },
+    {
+      "id": "retainers-code",
+      "name": "Retainer's Code",
+      "pieces": [
+        {"slot": "head", "id": "for-a-tidy-dwelling", "name": "For a Tidy Dwelling"},
+        {"slot": "neck", "id": "for-a-secret-lock", "name": "For a Secret Lock"},
+        {"slot": "secondary-weapon", "id": "for-a-peaceful-sleep", "name": "For a Peaceful Sleep"},
+        {"slot": "accessory", "id": "for-a-fine-afternoon", "name": "For a Fine Afternoon"}
+      ]
+    },
+    {
+      "id": "the-pre-argent-light",
+      "name": "The Pre-Argent Light",
+      "pieces": [
+        {"slot": "head", "id": "earth-bathed-in-light", "name": "Earth Bathed in Light"},
+        {"slot": "neck", "id": "cherished-teachings", "name": "Cherished Teachings"},
+        {"slot": "secondary-weapon", "id": "compassion-enlightens-all", "name": "Compassion Enlightens All"},
+        {"slot": "accessory", "id": "fields-of-abundance", "name": "Fields of Abundance"}
+      ]
+    },
+    {
+      "id": "hippocratic-oath",
+      "name": "Hippocratic Oath",
+      "pieces": [
+        {"slot": "head", "id": "inescapable-ailment", "name": "Inescapable Ailment"},
+        {"slot": "neck", "id": "rhythm-of-life", "name": "Rhythm of Life"},
+        {"slot": "secondary-weapon", "id": "sole-road-to-recovery", "name": "Sole Road to Recovery"},
+        {"slot": "accessory", "id": "trial-of-a-lifetime", "name": "Trial of a Lifetime"}
+      ]
+    },
+    {
+      "id": "centuries-of-wisdom",
+      "name": "Centuries of Wisdom",
+      "pieces": [
+        {"slot": "head", "id": "truth-deduction-methods", "name": "Truth Deduction Methods"},
+        {"slot": "neck", "id": "principles-of-universal-motion", "name": "Principles of Universal Motion"},
+        {"slot": "secondary-weapon", "id": "path-to-scholarly-pursuits", "name": "Path to Scholarly Pursuits"},
+        {"slot": "accessory", "id": "celestial-roamings", "name": "Celestial Roamings"}
+      ]
+    },
+    {
+      "id": "seance-whispers",
+      "name": "Séance Whispers",
+      "pieces": [
+        {"slot": "head", "id": "save-me", "name": "\"Save Me!\""},
+        {"slot": "neck", "id": "where-am-i", "name": "\"Where... Am I...?\""},
+        {"slot": "secondary-weapon", "id": "judgement-awaits", "name": "\"Judgement Awaits.\""},
+        {"slot": "accessory", "id": "forgive-me", "name": "\"Forgive Me...\""}
+      ]
+    },
+    {
+      "id": "flora-and-fate",
+      "name": "Flora and Fate",
+      "pieces": [
+        {"slot": "head", "id": "thorns-of-the-afflicted", "name": "Thorns of the Afflicted"},
+        {"slot": "neck", "id": "death-and-the-three-riddles", "name": "Death and the Three Riddles"},
+        {"slot": "secondary-weapon", "id": "love-is-a-rebellious-bird", "name": "Love Is a Rebellious Bird"},
+        {"slot": "accessory", "id": "toscas-kiss", "name": "Tosca's Kiss"}
+      ]
+    },
+    {
+      "id": "born-with-a-silver-spoon",
+      "name": "Born With a Silver Spoon",
+      "pieces": [
+        {"slot": "head", "id": "resplendent-crown", "name": "Resplendent Crown"},
+        {"slot": "neck", "id": "jewelled-lustre", "name": "Jewelled Lustre"},
+        {"slot": "secondary-weapon", "id": "whispers-behind-the-fan", "name": "Whispers Behind the Fan"},
+        {"slot": "accessory", "id": "noble-by-birth", "name": "Noble by Birth"}
+      ]
+    }
+  ]
+}

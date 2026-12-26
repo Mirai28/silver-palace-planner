@@ -1,0 +1,167 @@
+{
+  "branches": [
+    {
+      "id": "glory",
+      "title": "Tiers of Glory"
+    },
+    {
+      "id": "hardship",
+      "title": "Tiers of Hardship"
+    },
+    {
+      "id": "modernity",
+      "title": "Tiers of Modernity"
+    },
+    {
+      "id": "universal",
+      "title": "Universal Drops"
+    }
+  ],
+  "epiphanies": [
+    {
+      "id": "the-murders-in-morgue-street",
+      "name": "The Murders in Morgue Street",
+      "branch": "glory"
+    },
+    {
+      "id": "the-castaways-tale",
+      "name": "The Castaway's Tale",
+      "branch": "glory"
+    },
+    {
+      "id": "flattery-and-honesty",
+      "name": "Flattery and Honesty",
+      "branch": "glory"
+    },
+    {
+      "id": "cinderella",
+      "name": "Cinderella",
+      "branch": "glory"
+    },
+    {
+      "id": "the-red-shoes",
+      "name": "The Red Shoes",
+      "branch": "glory"
+    },
+    {
+      "id": "the-sword-in-silvernia",
+      "name": "The Sword in Silvernia",
+      "branch": "glory"
+    },
+    {
+      "id": "the-last-leaf",
+      "name": "The Last Leaf",
+      "branch": "glory"
+    },
+    {
+      "id": "farewell-chivalrous-age",
+      "name": "Farewell, Chivalrous Age",
+      "branch": "hardship"
+    },
+    {
+      "id": "return-from-the-underworld",
+      "name": "Return From the Underworld",
+      "branch": "hardship"
+    },
+    {
+      "id": "the-barber-of-meadow",
+      "name": "The Barber of Meadow",
+      "branch": "hardship"
+    },
+    {
+      "id": "the-metamorphosis",
+      "name": "The Metamorphosis",
+      "branch": "hardship"
+    },
+    {
+      "id": "frustrations-of-youth",
+      "name": "Frustrations of Youth",
+      "branch": "hardship"
+    },
+    {
+      "id": "villainous-crown",
+      "name": "Villainous Crown",
+      "branch": "hardship"
+    },
+    {
+      "id": "diamond-necklace",
+      "name": "Diamond Necklace",
+      "branch": "hardship"
+    },
+    {
+      "id": "the-fall-of-the-house-of-rot",
+      "name": "The Fall of the House of Rot",
+      "branch": "modernity"
+    },
+    {
+      "id": "song-of-the-paladin",
+      "name": "Song of the Paladin",
+      "branch": "modernity"
+    },
+    {
+      "id": "the-cursed-hound",
+      "name": "The Cursed Hound",
+      "branch": "modernity"
+    },
+    {
+      "id": "till-death-do-us-part",
+      "name": "Till Death Do Us Part",
+      "branch": "modernity"
+    },
+    {
+      "id": "thunderous-strike",
+      "name": "Thunderous Strike",
+      "branch": "modernity"
+    },
+    {
+      "id": "death-of-a-clerk",
+      "name": "Death of a Clerk",
+      "branch": "modernity"
+    },
+    {
+      "id": "killing-that-which-you-love",
+      "name": "Killing That Which You Love",
+      "branch": "modernity"
+    },
+    {
+      "id": "white-beast-of-the-deep",
+      "name": "White Beast of the Deep",
+      "branch": "universal"
+    },
+    {
+      "id": "resurrected-monstrosity",
+      "name": "Resurrected Monstrosity",
+      "branch": "universal"
+    },
+    {
+      "id": "the-priest-and-the-bread-thief",
+      "name": "The Priest and the Bread Thief",
+      "branch": "universal"
+    },
+    {
+      "id": "the-price-of-safe-passage",
+      "name": "The Price of Safe Passage",
+      "branch": "universal"
+    },
+    {
+      "id": "the-count-of-the-cavern",
+      "name": "The Count of the Cavern",
+      "branch": "universal"
+    },
+    {
+      "id": "bloodline-feud",
+      "name": "Bloodline Feud",
+      "branch": "universal"
+    },
+    {
+      "id": "the-tragedy-of-man",
+      "name": "The Tragedy of Man",
+      "branch": "universal"
+    },
+    {
+      "id": "the-heros-shoulder-blades",
+      "name": "The Hero's Shoulder Blades",
+      "branch": "universal"
+    }
+  ]
+}

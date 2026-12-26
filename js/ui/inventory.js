@@ -10,7 +10,7 @@ function invCard(slug, needed) {
   const item = ctx.data.items[slug];
   const have = Number(ctx.state.inventory[slug]) || 0;
   return `<div class="mat-card ${needed && have >= needed ? "fulfilled" : ""}">
-  <div class="mat-card-name" data-action="item-details" data-item="${esc(slug)}">${esc(item.name)}</div>
+  <div class="mat-card-name">${esc(item.name)}</div>
   <div class="mat-card-icon-wrap rarity-${item.rarity}">${img(IMG.item(slug), item.name)}</div>
   <div class="mat-card-footer"><div class="mat-card-needed">${needed ? needed : "&nbsp;"}</div>${inventoryInput(slug, have)}</div>
 </div>`;

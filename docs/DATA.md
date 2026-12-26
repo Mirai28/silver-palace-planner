@@ -74,6 +74,16 @@ Gift modes are fixed in code: `preferred-purple`, `preferred-gold`, `purple`, `g
 
 The coin prices are derived from the guide's own figures (5 preferred purple = 10,000 coins; gold costs 5x purple). `resetHour` is an assumption copied from the other planner: confirm it in game.
 
+## Implements (`implements.json`)
+
+Gear that is farmed in the eight Implement Overhaul dungeons.
+
+- `slots`: the four piece slots in display order (`head`, `neck`, `secondary-weapon`, `accessory`).
+- `sets`: each set has an `id`, a `name`, and one piece per slot, in slot order. Piece ids must be unique across all sets, because they are the image file names: `assets/img/implements/<piece-id>.png`.
+- `dungeons`: each dungeon lists the set ids it drops, in display order. Every set must belong to exactly one dungeon.
+
+`npm run validate` checks all of this.
+
 ## What is verified
 
 Confirmed in game (covered by tests in `tests/planner.test.mjs`):

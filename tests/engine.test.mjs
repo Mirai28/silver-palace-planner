@@ -4,7 +4,7 @@ import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
 import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
-import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon, sourcesFor } from "../js/core/farm.js";
+import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon } from "../js/core/farm.js";
 import { categoryAmount, categorySlots, clearDropDefaults, dropSource, dropsFor, followCategory, saveDropDefaults, setCategoryAmount, setDungeonAmount } from "../js/core/drops.js";
 import { consumeGroup, solveGroup } from "../js/core/tiers.js";
 
@@ -291,14 +291,6 @@ test("bestFarm: exp pool deficit is exact and counts bigger books at their exp",
   assert.ok(f.runs >= 1);
 });
 
-test("sourcesFor lists every dungeon that can drop the item with the saved count", () => {
-  const s = stateWith({}, { "Farewells and Cinders": { "everburning-chainsword": 1.2 } });
-  const list = sourcesFor("everburning-chainsword", data, s);
-  assert.equal(list[0].where, "Farewells and Cinders");
-  assert.equal(list[0].count, 1.2);
-  assert.ok(list.slice(1).every((x) => x.count === 0));
-});
-
 test("saveDropDefaults: character and motive exp items of the same rarity share a category slot", () => {
   const s = { inventory: {}, dropDefaults: { categories: {}, dungeons: {} } };
   const ct = data.dungeons["Combat Training"];
@@ -377,4 +369,20 @@ test("regional materials get one card per item, so each shows only its own owner
   const buckets = bucketsFor(section, needs, data);
   assert.deepEqual(buckets.map((b) => b.slugs.length), [1, 1, 1]);
   assert.equal(section.showWho, true);
+});
+
+/* ---------- exp cards never use Case Review ---------- */
+
+test("exp buckets are farmed in daily dungeons, never in Case Review (3 claims a week)", () => {
+  const section = data.sections.find((s) => s.id === "currency");
+  const needs = { "the-science-of-all-things-volume-i": 50, "paper-bookmark-of-conspiracy": 50 };
+  const rows = fulfil(needs, {}, data);
+  const fc = { "the-science-of-all-things-volume-ii": 4, "steel-bookmark-of-deceit": 4, "the-science-of-all-things-volume-iii": 2, "gold-bookmark-of-simulation": 2 };
+  const daily = { "exp-r2": 3 };
+  const state = { inventory: {}, dropDefaults: { categories: { "daily-routine": daily }, dungeons: { "Farewells and Cinders": fc } } };
+  const where = Object.fromEntries(bucketsFor(section, needs, data).map((b) => [b.title, bestFarm(b, rows, data, state)?.where]));
+  assert.deepEqual(where, { "Character Exp Items": "Combat Training", "Motive Exp Items": "Motive Analysis" });
+  // with only Case Review amounts saved, the exp cards have no estimate rather than a wrong one
+  const only = { inventory: {}, dropDefaults: { categories: {}, dungeons: { "Farewells and Cinders": fc } } };
+  for (const b of bucketsFor(section, needs, data)) assert.equal(bestFarm(b, rows, data, only), null);
 });

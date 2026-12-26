@@ -4,7 +4,7 @@
  *
  * state = {
  *   version: 2,
- *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled? }],
+ *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled?, epiphany?: { id, done }, implement?: { id, done: { [slotId]: boolean } } }],
  *   inventory: { [itemSlug]: number },
  *   dropDefaults: { categories, dungeons }   // per-run drop amounts the player entered, see core/drops.js
  *   nextId:    number,

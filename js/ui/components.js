@@ -13,6 +13,8 @@ const IMG = {
   character: (id) => `assets/img/characters/${id}.png`,
   motive: (id) => `assets/img/motives/${id}.png`,
   item: (slug) => `assets/img/items/${slug}.png`,
+  epiphany: (id) => `assets/img/epiphanies/${id}.png`,
+  implement: (id) => `assets/img/implements/${id}.png`,
 };
 
 /** <img> that swaps itself for a lettered placeholder if the file is missing (see main.js). */
@@ -27,6 +29,29 @@ function img(src, label) {
 
 function entityImg(type, owner) {
   return img(type === "character" ? IMG.character(owner.id) : IMG.motive(owner.id), owner.name);
+}
+
+/** Small character / motive avatar for the "who needs this" strips. Clicking it opens that roster entry in the editor (open-entry, see main.js). */
+function faceChip(type, owner, entryId) {
+  return `<span class="domain-card-face" data-action="open-entry" data-id="${entryId}" title="${esc(owner.name)}">${entityImg(type, owner)}</span>`;
+}
+
+/** The row of avatars above a card or tile ("" when there are none). */
+function whoStrip(chips) {
+  return chips ? `<div class="domain-card-who">${chips}</div>` : "";
+}
+
+/** The small avatar row at the right of a Hilbert's Hotel / Implement Overhaul row or set header ("" when nobody). */
+function wishFaces(who) {
+  return who.length ? `<span class="wish-faces">${who.map((w) => faceChip("character", w.owner, w.entry.id)).join("")}</span>` : "";
+}
+
+function epiphanyImg(epi) {
+  return img(IMG.epiphany(epi.id), epi.name);
+}
+
+function implementImg(piece) {
+  return img(IMG.implement(piece.id), piece.name);
 }
 
 const STAMINA_ICON = `<img class="stamina-icon" src="assets/img/stamina.png" alt="stamina">`;
@@ -53,6 +78,29 @@ function collapsible(id, title, body) {
   </div>
   <div class="collapsible-body">${body}</div>
 </div>`;
+}
+
+/* ---------------- big cards (Summary) ---------------- */
+
+/** One big card: optional avatar strip, title, estimate line, a wrapping grid of small cards, optional footer. All arguments are ready-made HTML. */
+function domainCard({ who = "", name = "", estimate = "", body = "", footer = "" }) {
+  return `<div class="domain-card">
+  ${whoStrip(who)}
+  ${name ? `<div class="domain-card-name">${name}</div>` : ""}
+  ${estimate}
+  <div class="mat-card-grid">${body}</div>
+  ${footer}
+</div>`;
+}
+
+/** A collapsible Summary section made of big cards. */
+function domainSection(id, title, cards) {
+  return collapsible(id, title, `<div class="domain-list">${cards}</div>`);
+}
+
+/** The framed icon area of a small card. `overlay` is extra HTML drawn on top (badges). */
+function cardIcon(imageHtml, { rarity = null, overlay = "" } = {}) {
+  return `<div class="mat-card-icon-area"><div class="mat-card-icon-wrap${rarity ? ` rarity-${rarity}` : ""}">${imageHtml}${overlay}</div></div>`;
 }
 
 /* ---------------- material card ---------------- */
@@ -83,12 +131,8 @@ function matCard(slug, row) {
 
   const done = (need === 0 || status === "full") && status !== "nodim";
   return `<div class="mat-card ${done ? "fulfilled" : ""}">
-  <div class="mat-card-name" data-action="item-details" data-item="${esc(slug)}" title="Click for details">${esc(item.name)}</div>
-  <div class="mat-card-icon-area">
-    <div class="mat-card-icon-wrap rarity-${item.rarity}">
-      ${img(IMG.item(slug), item.name)}${craft}${badge}
-    </div>
-  </div>
+  <div class="mat-card-name">${esc(item.name)}</div>
+  ${cardIcon(img(IMG.item(slug), item.name), { rarity: item.rarity, overlay: craft + badge })}
   <div class="mat-card-footer">
     <div class="mat-card-needed" title="needed">${need ? fmt(need) : "&nbsp;"}</div>
     ${inventoryInput(slug, have)}
@@ -121,4 +165,4 @@ function rangeRow(kind, key, options, from, to) {
 </div>`;
 }
 
-export { imgFailed, imgLoaded, ctx, IMG, STAMINA_ICON, img, entityImg, roleTag, elementTag, stars, collapsible, matCard, inventoryInput, select, rangeRow };
+export { imgFailed, imgLoaded, ctx, IMG, STAMINA_ICON, img, entityImg, faceChip, wishFaces, whoStrip, domainCard, domainSection, cardIcon, epiphanyImg, implementImg, roleTag, elementTag, stars, collapsible, matCard, inventoryInput, select, rangeRow };

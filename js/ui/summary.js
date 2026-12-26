@@ -5,6 +5,8 @@ import { computeNeeds } from "../core/needs.js";
 import { copyNumber } from "../core/state.js";
 import { collapsible, ctx, entityImg } from "./components.js";
 import { esc, fmt } from "./dom.js";
+import { renderHotel } from "./epiphanies.js";
+import { renderOverhaul } from "./implements.js";
 import { renderMaterialSections } from "./materials-view.js";
 
 function rosterCards() {
@@ -31,7 +33,7 @@ function renderSummary(panel) {
   const active = state.roster.filter((e) => !e.disabled);
   const each = active.map((e) => computeNeeds(e, data));
   const needs = sumNeeds(each);
-  const who = active.map((e, i) => ({ type: e.type, owner: getEntity(data, e.type, e.ref), needs: each[i] })).filter((w) => w.owner);
+  const who = active.map((e, i) => ({ id: e.id, type: e.type, owner: getEntity(data, e.type, e.ref), needs: each[i] })).filter((w) => w.owner);
   const rows = fulfil(needs, state.inventory, data);
 
   const totalItems = Object.keys(needs).length;
@@ -39,7 +41,7 @@ function renderSummary(panel) {
     ? renderMaterialSections(needs, rows, { farm: true, idPrefix: "sum", who })
     : `<div class="empty-note">${state.roster.length ? "Nothing planned yet - open an entry and set a target level." : "Your roster is empty. Add a character or motive with the + card."}</div>`;
 
-  panel.innerHTML = collapsible("roster", "Roster", rosterCards()) + body;
+  panel.innerHTML = collapsible("roster", "Roster", rosterCards()) + body + renderHotel() + renderOverhaul();
 }
 
 export { rosterCards, renderSummary };

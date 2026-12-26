@@ -84,8 +84,11 @@ function runsNeeded(bucket, rows, drops, data) {
  * (Funds Gathering), so it never shares a dungeon, name or Claim window with the exp cards.
  */
 function canFarm(d, bucket, data) {
-  if (!bucket.slugs.length || !bucket.slugs.every((s) => data.items[s]?.kind === "currency")) return true;
-  return d.items.every((s) => data.items[s]?.kind === "currency");
+  if (!bucket.slugs.length) return true;
+  if (bucket.slugs.every((s) => data.items[s]?.kind === "currency")) return d.items.every((s) => data.items[s]?.kind === "currency");
+  // Exp pools come from the daily dungeons. Case Review also drops books and bookmarks, but it is capped at 3 claims a week.
+  if (bucket.slugs.some((s) => data.items[s]?.kind.startsWith("exp-"))) return !d.items.some((s) => data.items[s]?.kind === "weekly");
+  return true;
 }
 
 /**
@@ -172,17 +175,6 @@ function daysToFinish(stamina, perDay) {
   return Math.ceil(Math.max(0, stamina) / per);
 }
 
-/**
- * Every dungeon that can drop `slug`, with the saved per-run amount (`count` is 0 until one is entered).
- * Dungeons by expected yield per stamina first.
- * @returns {{ where: string, stamina: number, count: number }[]}
- */
-function sourcesFor(slug, data, state) {
-  const list = (data.sources[slug] || []).map((d) => ({ where: d.name, stamina: d.stamina, count: dropsFor(d, state, data)[slug] || 0 }));
-  const rank = (s) => (s.count > 0 && s.stamina > 0 ? s.count / s.stamina : -1);
-  return list.sort((a, b) => rank(b) - rank(a));
-}
-
 /** Cheapest stamina dungeon that can drop anything in `bucket`, even with no amounts saved yet (so its card can offer Claim). */
 function candidateDungeon(bucket, data) {
   let best = null;
@@ -190,4 +182,4 @@ function candidateDungeon(bucket, data) {
   return best?.name || null;
 }
 
-export { unitValue, bestFarm, bucketsFor, bucketDeficit, daysToFinish, sourcesFor, candidateDungeon };
+export { unitValue, bestFarm, bucketsFor, bucketDeficit, daysToFinish, candidateDungeon };

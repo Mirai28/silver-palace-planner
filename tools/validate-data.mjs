@@ -157,6 +157,67 @@ for (const m of data.motives.values()) {
   for (const id of T.excluded || []) if (!data.characters.has(id)) err(`${L}: excluded character "${id}" does not exist`);
 }
 
+/* ---- epiphanies ---- */
+{
+  const L = "epiphanies.json";
+  const raw = await read("epiphanies");
+  const branches = Array.isArray(raw?.branches) ? raw.branches : [];
+  const list = Array.isArray(raw?.epiphanies) ? raw.epiphanies : [];
+  const branchIds = branches.map((b) => b?.id);
+  if (!branchIds.length) err(`${L}: needs a non-empty "branches" list`);
+  for (const b of branches) if (!b?.id || !b?.title) err(`${L}: every branch needs an id and a title`);
+  for (const d of branchIds.filter((id, i) => branchIds.indexOf(id) !== i)) err(`${L}: branch "${d}" is listed twice`);
+  const ids = list.map((e) => e?.id);
+  for (const d of ids.filter((id, i) => ids.indexOf(id) !== i)) err(`${L}: epiphany "${d}" is listed twice`);
+  for (const e of list) {
+    if (!e?.id || !e?.name) err(`${L}: every epiphany needs an id and a name`);
+    if (!branchIds.includes(e?.branch)) err(`${L}: "${e?.id}" has branch "${e?.branch}", expected one of ${branchIds.join(", ")}`);
+  }
+  for (const b of branchIds) if (!list.some((e) => e.branch === b)) err(`${L}: branch "${b}" has no epiphanies`);
+}
+
+/* ---- implements ---- */
+{
+  const L = "implements.json";
+  const raw = await read("implements");
+  const slots = Array.isArray(raw?.slots) ? raw.slots : [];
+  const dungeons = Array.isArray(raw?.dungeons) ? raw.dungeons : [];
+  const sets = Array.isArray(raw?.sets) ? raw.sets : [];
+  const dupes = (list) => list.filter((x, i) => list.indexOf(x) !== i);
+  const slotIds = slots.map((x) => x?.id);
+  if (!slotIds.length) err(`${L}: needs a non-empty "slots" list`);
+  for (const x of slots) if (!x?.id || !x?.name) err(`${L}: every slot needs an id and a name`);
+  for (const d of dupes(slotIds)) err(`${L}: slot "${d}" is listed twice`);
+
+  const setIds = sets.map((x) => x?.id);
+  for (const d of dupes(setIds)) err(`${L}: set "${d}" is listed twice`);
+  const pieceIds = [];
+  for (const set of sets) {
+    if (!set?.id || !set?.name) err(`${L}: every set needs an id and a name`);
+    const pieces = Array.isArray(set?.pieces) ? set.pieces : [];
+    if (pieces.map((p) => p?.slot).join() !== slotIds.join()) err(`${L}: set "${set?.id}" needs exactly one piece per slot, in order: ${slotIds.join(", ")}`);
+    for (const p of pieces) {
+      if (!p?.id || !p?.name) err(`${L}: every piece of "${set?.id}" needs an id and a name`);
+      pieceIds.push(p?.id);
+    }
+  }
+  for (const d of dupes(pieceIds)) err(`${L}: piece id "${d}" is used twice (ids are image file names)`);
+
+  const dungeonIds = dungeons.map((x) => x?.id);
+  if (!dungeonIds.length) err(`${L}: needs a non-empty "dungeons" list`);
+  for (const d of dupes(dungeonIds)) err(`${L}: dungeon "${d}" is listed twice`);
+  const placed = [];
+  for (const d of dungeons) {
+    if (!d?.id || !d?.title) err(`${L}: every dungeon needs an id and a title`);
+    for (const sid of d?.sets || []) {
+      if (!setIds.includes(sid)) err(`${L}: dungeon "${d?.id}" drops unknown set "${sid}"`);
+      placed.push(sid);
+    }
+  }
+  for (const d of dupes(placed)) err(`${L}: set "${d}" is dropped by more than one dungeon`);
+  for (const sid of setIds) if (!placed.includes(sid)) err(`${L}: set "${sid}" is not dropped by any dungeon`);
+}
+
 if (errors.length) {
   console.error(`\n${errors.length} problem${errors.length === 1 ? "" : "s"} found:\n`);
   for (const e of errors) console.error(`  - ${e}`);

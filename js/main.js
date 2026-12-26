@@ -12,10 +12,11 @@ import { renderBrowser } from "./ui/browser.js";
 import { openClaimModal } from "./ui/claim.js";
 import { ctx, imgFailed, imgLoaded } from "./ui/components.js";
 import { dataActions, renderDataPanel } from "./ui/data-panel.js";
-import { openItemDetails } from "./ui/details.js";
 import { openPartialModal } from "./ui/partial.js";
 import { $, $$, confirmDialog, delegate, esc, toast } from "./ui/dom.js";
 import { applyRangeChange, renderEditor } from "./ui/editor.js";
+import { epiphanyActions, wireEpiphany } from "./ui/epiphanies.js";
+import { implementActions } from "./ui/implements.js";
 import { renderInventory } from "./ui/inventory.js";
 import { goTo, nav, onSwitch } from "./ui/nav.js";
 import { wireRosterDrag } from "./ui/roster-drag.js";
@@ -142,7 +143,6 @@ const actions = {
       e.settings.nodes = states;
     });
   },
-  "item-details": (el) => openItemDetails(el.dataset.item),
   partial: () => openPartialModal(nav.entryId),
   async "mark-done"() {
     const entry = store.getEntryById(nav.entryId);
@@ -169,6 +169,8 @@ const actions = {
       s.roster = s.roster.filter((e) => e.id !== id);
     });
   },
+  ...epiphanyActions,
+  ...implementActions,
   ...trustActions,
   ...dataActions,
 };
@@ -183,6 +185,7 @@ function wireEvents() {
   });
   delegate(document, "click", actions);
   wireTrust();
+  wireEpiphany();
 
   // right-click a roster card = its include/exclude button
   document.addEventListener("contextmenu", (ev) => {

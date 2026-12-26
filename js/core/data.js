@@ -30,7 +30,7 @@ function fetchReader(base = "data") {
  * modules take as an argument.
  */
 async function loadData(readJson) {
-  const [materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList] = await Promise.all([
+  const [materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList, epiphanyData, implementData] = await Promise.all([
     readJson("materials"),
     readJson("dungeons"),
     readJson("rules/categories"),
@@ -42,13 +42,15 @@ async function loadData(readJson) {
     readJson("gifts"),
     readJson("characters"),
     readJson("motives"),
+    readJson("epiphanies"),
+    readJson("implements"),
   ]);
 
-  return buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList });
+  return buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList, epiphanyData, implementData });
 }
 
 /** Pure: assemble lookups from already-parsed JSON. Exported for tests. */
-function buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList }) {
+function buildData({ materials, dungeons, categories, sections, progression, charRules, motiveRules, trust, gifts, characterList, motiveList, epiphanyData = { branches: [], epiphanies: [] }, implementData = { slots: [], dungeons: [], sets: [] } }) {
   const items = materials.items;
   const groups = materials.groups;
 
@@ -84,6 +86,16 @@ function buildData({ materials, dungeons, categories, sections, progression, cha
     gifts,
     characters: new Map(characterList.map((c) => [c.id, c])),
     motives: new Map(motiveList.map((m) => [m.id, m])),
+    /** Hilbert's Hotel branches in display order: [{ id, title }] */
+    epiphanyBranches: epiphanyData.branches,
+    /** epiphany id -> { id, name, branch }, in epiphanies.json order */
+    epiphanies: new Map(epiphanyData.epiphanies.map((e) => [e.id, e])),
+    /** Implement piece slots in display order: [{ id, name }] */
+    implementSlots: implementData.slots,
+    /** Implement Overhaul dungeons in display order: [{ id, title, sets: [set ids] }] */
+    implementDungeons: implementData.dungeons,
+    /** implement set id -> { id, name, dungeon (id), pieces: [{ slot, id, name }] }, in implements.json order */
+    implementSets: new Map(implementData.sets.map((set) => [set.id, { ...set, dungeon: implementData.dungeons.find((d) => d.sets.includes(set.id))?.id }])),
   };
 }
 

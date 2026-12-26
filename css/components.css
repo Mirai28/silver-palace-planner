@@ -26,10 +26,6 @@
   min-height: 28px;
   display: flex;
   align-items: center;
-  cursor: pointer;
-}
-.mat-card-name:hover {
-  color: var(--accent);
 }
 .mat-card-icon-wrap {
   position: relative;
@@ -181,6 +177,7 @@
   border-radius: 4px;
   overflow: hidden;
   background: var(--panel);
+  cursor: pointer; /* opens the character / motive editor */
 }
 .domain-card-face img {
   width: 100%;
@@ -489,10 +486,11 @@ body.roster-dragging * {
 }
 
 /* ---- targets + stat nodes in one card ---- */
-.methods { display: grid; grid-template-columns: minmax(250px, 340px) 1fr; background: var(--panel); border: 1px solid var(--border); }
+.methods { display: grid; grid-template-columns: minmax(250px, 340px) 1fr minmax(240px, 300px); background: var(--panel); border: 1px solid var(--border); }
 .methods.single { grid-template-columns: 1fr; }
 .methods-col { padding: 14px 16px 12px; min-width: 0; }
 .methods-nodes { border-left: 1px solid var(--border); background: radial-gradient(ellipse at 50% 0%, rgba(126, 184, 201, 0.07), transparent 65%); }
+.methods-gear { border-left: 1px solid var(--border); }
 .methods-head { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
 .methods:not(.single) .upgrade-grid { grid-template-columns: 1fr; gap: 0; }
 .methods:not(.single) .upgrade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 8px 0; }
@@ -500,8 +498,13 @@ body.roster-dragging * {
 .methods:not(.single) .upgrade-row-sub { min-height: 0; margin: 0; }
 .methods:not(.single) .upgrade-row-text { flex: 1; min-width: 0; }
 .methods .fan-board { margin: 0 auto; }
+@media (max-width: 1100px) {
+  .methods:not(.single) { grid-template-columns: minmax(250px, 340px) 1fr; }
+  .methods-gear { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
+}
 @media (max-width: 800px) {
   .methods { grid-template-columns: 1fr; }
+  .methods:not(.single) { grid-template-columns: 1fr; }
   .methods-nodes { border-left: 0; border-top: 1px solid var(--border); }
 }
 
@@ -686,20 +689,6 @@ textarea.text-input {
   gap: 8px;
   margin-top: 16px;
 }
-.detail-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 8px;
-}
-.detail-table td {
-  padding: 5px 8px;
-  border-bottom: 1px solid var(--border);
-}
-.detail-table td:last-child {
-  text-align: right;
-  color: var(--accent);
-  white-space: nowrap;
-}
 .detail-heading {
   font-size: 11px;
   font-weight: 700;
@@ -724,3 +713,58 @@ textarea.text-input {
 .partial-fan .fan-board { margin: 0 auto; }
 .fan-node[data-picked] { outline: 2px solid var(--accent); outline-offset: 3px; }
 .fan-node:disabled { cursor: default; }
+
+/* ---- epiphanies: editor picker and Hilbert's Hotel cards ---- */
+.methods:not(.single) .upgrade-row.epiphany-row,
+.methods:not(.single) .upgrade-row.implement-row { flex-direction: column; align-items: stretch; gap: 6px; }
+.epi-controls { position: relative; display: flex; align-items: stretch; gap: 6px; }
+.epi-done-btn { flex: none; width: 34px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border2); color: var(--text-muted); font: inherit; font-size: 15px; cursor: pointer; }
+.epi-done-btn:hover { border-color: var(--accent); color: var(--accent); }
+.epi-done-btn.on { border-color: var(--accent); background: rgba(200, 169, 110, 0.15); color: var(--accent); }
+.epi-combo { flex: 1; min-width: 0; }
+.epi-combo [hidden] { display: none !important; }
+.epi-btn { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--surface); border: 1px solid var(--border2); color: var(--text); font: inherit; padding: 5px 8px; cursor: pointer; text-align: left; }
+.epi-btn:hover, .epi-combo.open .epi-btn { border-color: var(--accent); }
+.epi-btn-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.epi-btn-none { color: var(--text-dim); }
+.epi-caret { font-size: 9px; color: var(--text-dim); }
+.epi-pop { position: absolute; z-index: 30; top: calc(100% + 2px); left: 0; right: 0; box-sizing: border-box; background: var(--panel); border: 1px solid var(--border2); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); padding: 6px; }
+.epi-search { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.epi-list { max-height: 300px; overflow-y: auto; }
+.epi-group-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); padding: 8px 6px 4px; }
+.epi-opt { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 4px 6px; cursor: pointer; text-align: left; }
+.epi-opt:hover, .epi-opt:focus-visible { background: var(--surface); outline: none; }
+.epi-opt.selected { color: var(--accent); }
+.epi-opt-none { color: var(--text-dim); padding: 7px 6px; }
+.epi-opt-name { min-width: 0; }
+/* every epiphany / implement icon sits on the rarity 5 background (they are all rarity 5); like the item cards, the frame spills past the icon */
+.epi-icon { --frame: url("../assets/img/frames/rarity-5.png"); position: relative; isolation: isolate; width: 28px; height: 28px; flex: none; display: block; }
+.epi-icon::before { content: ""; position: absolute; inset: -16%; z-index: -1; pointer-events: none; background: var(--frame) center / 100% 100% no-repeat; }
+.epi-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.epi-icon .img-fb { font-size: 14px; }
+.epi-empty { padding: 8px 6px; font-size: 12px; color: var(--text-dim); }
+
+
+/* ---- implements: the four pieces under the set dropdown, and the Implement Overhaul tiles ---- */
+.imp-pieces { display: flex; flex-direction: column; gap: 4px; }
+.imp-piece { display: flex; align-items: center; gap: 10px; padding: 3px 0 3px 4px; }
+.imp-piece-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.imp-piece-slot { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.imp-piece-name { font-size: 13px; overflow-wrap: anywhere; }
+.imp-piece.done .imp-piece-name { color: var(--text-dim); }
+.imp-done-btn { align-self: stretch; min-height: 30px; }
+/* Hilbert's Hotel and Implement Overhaul share this look: one compact card per branch / dungeon, each wanted item a single row with a big icon */
+.wish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: stretch; }
+.wish-card { background: var(--surface); border: 1px solid var(--border); padding: 12px 14px 8px; }
+.wish-card-name { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.wish-set { border-top: 1px solid var(--border); padding: 8px 0 6px; }
+.wish-set-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.wish-set-name { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.wish-faces { display: flex; flex: none; gap: 4px; }
+.wish-faces .domain-card-face { width: 24px; height: 24px; }
+.wish-row { display: flex; align-items: center; gap: 16px; padding: 8px 0 8px 8px; }
+.wish-row .epi-icon { width: 56px; height: 56px; }
+.wish-row .epi-icon .img-fb { font-size: 22px; }
+.wish-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wish-row-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.wish-row-slot { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }

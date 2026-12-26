@@ -114,6 +114,8 @@ function computeNeeds(entry, data) {
  * pointing at levels that no longer exist (they would silently cost nothing).
  *   - level checkpoints that do not exist are reset
  *   - skill ranges are clamped into the skill's valid levels
+ *   - epiphany wishes that point at an epiphany that no longer exists are removed
+ *   - implement wishes that point at a set that no longer exists are removed, and their done flags are made well-formed
  *   - legacyPassive: saves from before state version 2 stored passive skills as Lv 1-2,
  *     the game uses Lv 0-1, so those ranges move down by one first
  * Returns true when anything changed.
@@ -127,6 +129,26 @@ function repairState(state, data, { legacyPassive = false } = {}) {
     }
   };
   for (const entry of state.roster || []) {
+    // epiphany wish: drop an id the game data no longer has, and anything saved on a motive
+    if (entry.epiphany && data.epiphanies) {
+      if (entry.type !== "character" || !data.epiphanies.has(entry.epiphany.id)) {
+        delete entry.epiphany;
+        changed = true;
+      } else put(entry.epiphany, "done", !!entry.epiphany.done);
+    }
+    // implement wish: same rules, plus one clean true/false per piece slot
+    if (entry.implement && data.implementSets) {
+      if (entry.type !== "character" || !data.implementSets.has(entry.implement.id)) {
+        delete entry.implement;
+        changed = true;
+      } else {
+        const done = Object.fromEntries(data.implementSlots.map((sl) => [sl.id, entry.implement.done?.[sl.id] === true]));
+        if (JSON.stringify(done) !== JSON.stringify(entry.implement.done)) {
+          entry.implement.done = done;
+          changed = true;
+        }
+      }
+    }
     const owner = getEntity(data, entry.type, entry.ref);
     const s = entry.settings;
     if (!owner || !s) continue;

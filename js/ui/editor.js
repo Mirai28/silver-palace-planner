@@ -7,6 +7,8 @@ import { copyNumber, getEntryById } from "../core/state.js";
 import { ctx, elementTag, entityImg, rangeRow, roleTag, stars } from "./components.js";
 import { esc } from "./dom.js";
 import { renderMaterialSections } from "./materials-view.js";
+import { epiphanyRow } from "./epiphanies.js";
+import { implementRow } from "./implements.js";
 import { nodeSection } from "./node-fan.js";
 import { hasPartialRange } from "./partial.js";
 import { nav } from "./nav.js";
@@ -66,6 +68,7 @@ function renderEditor(panel) {
   <div class="methods">
     <div class="methods-col"><div class="methods-head">Targets</div><div class="upgrade-grid">${cells}</div></div>
     <div class="methods-col methods-nodes"><div class="methods-head">Stat nodes</div>${nodeSection(owner, s)}</div>
+    <div class="methods-col methods-gear"><div class="methods-head">Gear</div><div class="upgrade-grid">${epiphanyRow(entry)}${implementRow(entry)}</div></div>
   </div>`
       : `<div class="section-title">Targets</div><div class="upgrade-grid">${cells}</div>`
   }
