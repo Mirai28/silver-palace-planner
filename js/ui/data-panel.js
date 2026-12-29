@@ -1,5 +1,6 @@
 /** Data tab: back up or restore your planner data, open the drop amounts window, or wipe everything. */
-import { exportJson, importJson, reset } from "../core/state.js";
+import { exportJson, importJson, reset, update } from "../core/state.js";
+import { formatResetTime, hasResetTime, resetMinutes, setResetTime } from "../core/trust.js";
 import { ctx } from "./components.js";
 import { openDropsModal } from "./drops-modal.js";
 import { confirmDialog, toast } from "./dom.js";
@@ -18,6 +19,15 @@ function renderDataPanel(panel) {
     <div class="data-actions">
       <button class="btn btn-primary" data-action="export">Export</button>
       <label class="btn">Import<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+    </div>
+  </div>
+  <div class="section-title">Gift reset time</div>
+  <div class="data-box">
+    <p>Your local time when the game's daily server reset happens. The Gifts tab counts its daily limits from it. ${hasResetTime(ctx.state.trust) ? "" : "Not set yet: until you set it, the limits reset at the default."}</p>
+    <div class="data-actions">
+      <input type="time" id="trust-reset" value="${formatResetTime(resetMinutes(ctx.state.trust, ctx.data.trust))}" aria-label="Server reset time, local">
+      <button class="btn btn-primary" data-action="reset-time-set">Set</button>
+      ${hasResetTime(ctx.state.trust) ? `<button class="btn" data-action="reset-time-clear" title="Go back to the default (${formatResetTime(ctx.data.trust.resetHour * 60)})">Clear</button>` : ""}
     </div>
   </div>
   <div class="section-title">Drop amounts</div>
@@ -55,6 +65,16 @@ const dataActions = {
     a.download = `silver-palace-planner-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+  },
+  "reset-time-set"() {
+    const value = document.getElementById("trust-reset")?.value;
+    let ok = false;
+    if (value) update((s) => (ok = setResetTime(s.trust, ctx.data.trust, value)));
+    toast(ok ? `Reset time set to ${value}` : "Pick a valid time first");
+  },
+  "reset-time-clear"() {
+    update((s) => setResetTime(s.trust, ctx.data.trust, ""));
+    toast("Reset time cleared");
   },
   "drops-open"() {
     const panel = document.getElementById("panel-data");

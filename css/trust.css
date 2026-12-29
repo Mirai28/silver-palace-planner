@@ -12,6 +12,18 @@
 .trust-daily strong { color: var(--text); font-size: 15px; }
 .trust-daily-bar { flex: 1; min-width: 60px; }
 .trust-reset { font-size: 12px; white-space: nowrap; }
+.trust-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 13px;
+}
 .btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* summaries */

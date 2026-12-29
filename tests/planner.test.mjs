@@ -165,31 +165,45 @@ test("state: a version 1 save is migrated, repaired and stamped with the current
   assert.deepEqual(getState().roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
 });
 
-/* ---------- removed characters keep their current levels ---------- */
+/* ---------- removed characters keep their progress ---------- */
 
-test("removing a character saves their current levels; adding them again restores them", async () => {
-  const { currentSettings, restoreSettings } = await import("../js/core/needs.js");
+test("removing a character saves their levels and gear; adding them again restores them", async () => {
+  const { restoreEntry, savedEntry } = await import("../js/core/needs.js");
   const { saveRemoved, takeSaved, migrate } = await import("../js/core/state.js");
   const [id, owner] = [...data.characters].find(([, c]) => c.skills.length);
-  const base = defaultSettings("character", owner, data);
   const sk = owner.skills[0];
   const { min, max } = skillRange(owner, sk, data);
-  const settings = structuredClone(base);
+  const settings = defaultSettings("character", owner, data);
   settings.skills[sk.id] = { from: min + 1 <= max ? min + 1 : min, to: max };
   settings.nodes[0] = 2; // unlocked: kept
   settings.nodes[1] = 1; // only planned: forgotten
+  const [epiId] = [...data.epiphanies][0];
+  const [setId] = [...data.implementSets][0];
+  const slot = data.implementSlots[0].id;
+  const entry = { type: "character", ref: id, settings, epiphany: { id: epiId, done: true }, implement: { id: setId, done: { [slot]: true } } };
 
-  const kept = currentSettings(settings);
-  assert.deepEqual(kept.skills[sk.id], { from: settings.skills[sk.id].from, to: settings.skills[sk.id].from });
-  assert.deepEqual(kept.nodes.slice(0, 2), [2, 0]);
+  const saved = savedEntry(entry);
+  assert.deepEqual(saved.settings.skills[sk.id], { from: settings.skills[sk.id].from, to: settings.skills[sk.id].from });
+  assert.deepEqual(saved.settings.nodes.slice(0, 2), [2, 0]);
 
   const s = migrate({ roster: [] });
-  saveRemoved(s, id, kept);
-  const back = restoreSettings(owner, data, takeSaved(s, id));
-  assert.deepEqual(back.skills[sk.id], kept.skills[sk.id]);
-  assert.deepEqual(back.nodes.slice(0, 2), [2, 0]);
+  saveRemoved(s, id, saved);
+  const back = restoreEntry(owner, data, takeSaved(s, id));
+  assert.deepEqual(back.settings, saved.settings);
+  assert.deepEqual(back.epiphany, { id: epiId, done: true });
+  assert.equal(back.implement.id, setId);
+  assert.equal(back.implement.done[slot], true);
   assert.equal(takeSaved(s, id), undefined);
-  assert.deepEqual(restoreSettings(owner, data, undefined), base);
+
+  // nothing saved: plain defaults, no gear
+  const none = restoreEntry(owner, data, undefined);
+  assert.deepEqual(none.settings, defaultSettings("character", owner, data));
+  assert.equal("epiphany" in none || "implement" in none, false);
+  // older saves kept only the settings
+  assert.deepEqual(restoreEntry(owner, data, saved.settings).settings, saved.settings);
+  // gear the game data no longer has is dropped
+  const stale = restoreEntry(owner, data, { ...saved, epiphany: { id: "gone", done: false }, implement: { id: "gone", done: {} } });
+  assert.equal("epiphany" in stale || "implement" in stale, false);
 });
 
 test("hasShortfall: true only when the inventory cannot cover the needs", async () => {

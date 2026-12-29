@@ -7,7 +7,7 @@
 import * as store from "./core/state.js";
 import { fetchReader, getEntity, loadData, nodeTemplate } from "./core/data.js";
 import { consume, fulfil, hasShortfall } from "./core/fulfillment.js";
-import { completeSettings, computeNeeds, currentSettings, defaultSettings, nodeStates, repairState, restoreSettings } from "./core/needs.js";
+import { completeSettings, computeNeeds, defaultSettings, nodeStates, repairState, restoreEntry, savedEntry } from "./core/needs.js";
 import { renderBrowser } from "./ui/browser.js";
 import { openClaimModal } from "./ui/claim.js";
 import { ctx, imgFailed, imgLoaded } from "./ui/components.js";
@@ -63,10 +63,9 @@ function addEntry(type, ref) {
   let entry = store.findEntry(type, ref);
   if (!entry) {
     store.update((s) => {
-      // a character removed earlier comes back at the levels they had (motives always start fresh)
-      const saved = type === "character" ? store.takeSaved(s, ref) : undefined;
-      const settings = type === "character" ? restoreSettings(owner, ctx.data, saved) : defaultSettings(type, owner, ctx.data);
-      entry = { id: s.nextId++, type, ref, settings };
+      // a character removed earlier comes back with their levels and gear picks (motives always start fresh)
+      const back = type === "character" ? restoreEntry(owner, ctx.data, store.takeSaved(s, ref)) : { settings: defaultSettings(type, owner, ctx.data) };
+      entry = { id: s.nextId++, type, ref, ...back };
       s.roster.push(entry);
     });
   }
@@ -77,10 +76,19 @@ function addEntry(type, ref) {
 function removeFromRoster(id) {
   store.update((s) => {
     const e = s.roster.find((x) => x.id === id);
-    if (e?.type === "character" && e.settings) store.saveRemoved(s, e.ref, currentSettings(e.settings));
+    if (e?.type === "character" && e.settings) store.saveRemoved(s, e.ref, savedEntry(e));
     s.roster = s.roster.filter((x) => x.id !== id);
   });
   goTo("summary"); // the editor it was open in is gone, so land on the roster
+}
+
+/** What the remove dialogs say: characters keep their levels and gear picks, motives are dropped. `fromButton` is the Remove button, as opposed to the prompt after Mark done. */
+function removeNote(type, fromButton) {
+  if (type === "character") {
+    const saved = "Their current levels and their epiphany and implement picks are saved and come back if you add them again.";
+    return fromButton ? `Your inventory is not changed. ${saved}` : saved;
+  }
+  return fromButton ? "Your inventory is not changed." : "Take it off the roster now that it is done.";
 }
 
 const actions = {
@@ -174,17 +182,14 @@ const actions = {
       e.settings = completeSettings(e.settings);
     });
     toast("Marked done");
-    // a finished character can leave the roster right away; their levels are saved for when they return
-    if (entry.type === "character") {
-      const remove = await confirmDialog("Remove from roster?", "Their current levels are saved and come back if you add them again.", { confirmLabel: "Remove", cancelLabel: "Keep", danger: true });
-      if (remove) removeFromRoster(entry.id);
-    }
+    // a finished entry can leave the roster right away
+    const remove = await confirmDialog("Remove from roster?", removeNote(entry.type, false), { confirmLabel: "Remove", cancelLabel: "Keep", danger: true });
+    if (remove) removeFromRoster(entry.id);
   },
   async "remove-entry"() {
     const cur = store.getEntryById(nav.entryId);
-    const keeps = cur?.type === "character";
-    const note = keeps ? "Your inventory is not changed. Their current levels are saved and come back if you add them again." : "Your inventory is not changed.";
-    if (!(await confirmDialog("Remove from roster?", note, { confirmLabel: "Remove", danger: true }))) return;
+    if (!cur) return;
+    if (!(await confirmDialog("Remove from roster?", removeNote(cur.type, true), { confirmLabel: "Remove", danger: true }))) return;
     removeFromRoster(nav.entryId);
   },
   ...epiphanyActions,

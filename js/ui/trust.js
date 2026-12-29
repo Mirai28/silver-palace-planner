@@ -11,8 +11,11 @@ import {
   giveDate,
   giveGift,
   levelProgress,
+  formatResetTime,
+  hasResetTime,
   normalizeTrust,
   preferredGifts,
+  resetMinutes,
   projectCharacter,
   quickGift,
   setTrust,
@@ -24,6 +27,7 @@ import {
 } from "../core/trust.js";
 import { ctx, entityImg } from "./components.js";
 import { $, esc, fmt, openModal, toast } from "./dom.js";
+import { goTo } from "./nav.js";
 
 const COINS = "Antique Coins";
 
@@ -152,12 +156,17 @@ function renderTrust(panel) {
       <div class="trust-grid" id="trust-priority-list">${trust.priority.map((p) => card(p.id, { priority: true }, view)).join("")}</div>`
     : `<div class="empty-note">No priority characters. Use the ★ button on any companion.</div>`;
 
+  const resetNote = hasResetTime(trust)
+    ? ""
+    : `<div class="trust-note">Before anything else, set your server reset time (in your local time) on the Data tab. The daily limits count from it, and until then they reset at ${formatResetTime(resetMinutes(trust, rules))}. <button type="button" class="btn" data-action="trust-open-data">Set it</button></div>`;
+
   panel.innerHTML = `
+  ${resetNote}
   <div class="trust-daily">
     <span>Daily gifts: <strong>${trust.totalGiven} / ${total}</strong></span>
     <div class="trust-bar trust-daily-bar"><div class="trust-bar-fill" style="width:${Math.round((trust.totalGiven / total) * 100)}%"></div></div>
     <span>Daily dates: <strong>${trust.totalDates} / ${rules.dates.total}</strong></span>
-    <span class="muted trust-reset" title="Gift counters reset at this local time">Resets ${String(rules.resetHour).padStart(2, "0")}:00</span>
+    <span class="muted trust-reset" title="Your local reset time (change it on the Data tab)">Resets ${formatResetTime(resetMinutes(trust, rules))}</span>
     <button class="btn btn-primary" data-action="trust-quick" ${!trust.priority.length || trust.totalGiven >= total ? "disabled" : ""}>Quick Gift</button>
     <button class="btn" data-action="trust-undo" ${trust.log.length ? "" : "disabled"}>↩ Undo</button>
   </div>
@@ -365,6 +374,7 @@ const trustActions = {
   "trust-undo"() {
     store.update((s) => undoGift(s.trust));
   },
+  "trust-open-data": () => goTo("data"),
 };
 
 /** One-time wiring (called from main.js): the priority drag-to-reorder. */

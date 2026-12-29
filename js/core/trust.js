@@ -3,7 +3,7 @@
  *
  * Pure logic, no DOM (the tests and the validator import it in Node). Everything about the
  * game comes from `rules` = data/rules/trust.json; the tracker's own saved state is
- * `state.trust` (see freshTrust). Functions mutate the trust object they are given and the
+ * `state.trust` (see freshTrust; `resetTime` is only present once the player has set it, see setResetTime). Functions mutate the trust object they are given and the
  * UI saves it through state.update.
  *
  * Differences from a plain "affection" tracker: gifts give a flat amount (no level bonus),
@@ -106,13 +106,55 @@ function preferredGifts(gifts, id) {
 
 /* ---------------- game day ---------------- */
 
-/** Date key (YYYY-MM-DD) of the game day `now` falls in: the day rolls over at `resetHour` local time. */
+/** Date key (YYYY-MM-DD) of the game day `now` falls in: the day rolls over at `resetHour` local time (fractions of an hour are minutes, 5.5 = 05:30). */
 function gameDay(now, resetHour) {
   const d = new Date(now);
-  if (d.getHours() < resetHour) d.setDate(d.getDate() - 1);
+  if (d.getHours() * 60 + d.getMinutes() < Math.round(resetHour * 60)) d.setDate(d.getDate() - 1);
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/* ---------------- reset time ---------------- */
+
+const RESET_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+/** Minutes after midnight for an "HH:MM" string, or null when it isn't one. */
+function parseResetTime(text) {
+  const m = RESET_TIME.exec(String(text ?? ""));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** "HH:MM" for minutes after midnight. */
+function formatResetTime(minutes) {
+  const m = Math.round(minutes);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** Has the player set their own reset time? (The data's `resetHour` is only a stand-in until they do.) */
+function hasResetTime(trust) {
+  return parseResetTime(trust.resetTime) !== null;
+}
+
+/** When the game day rolls over, in local minutes after midnight: the player's own time or the data's default. */
+function resetMinutes(trust, rules) {
+  return parseResetTime(trust.resetTime) ?? Math.round(rules.resetHour * 60);
+}
+
+/**
+ * Set the player's own reset time ("HH:MM", local), or pass an empty value to clear it (back to the default, unset).
+ * Today's counters are kept: they count for the game day the new time puts "now" in.
+ * Returns false (and changes nothing) when `value` isn't a valid time.
+ */
+function setResetTime(trust, rules, value, now = Date.now()) {
+  if (value && parseResetTime(value) === null) return false;
+  normalizeTrust(trust, rules, Object.keys(trust.chars || {}), now); // settle the day under the old time first
+  if (value) trust.resetTime = formatResetTime(parseResetTime(value));
+  else delete trust.resetTime;
+  const day = gameDay(now, resetMinutes(trust, rules) / 60);
+  trust.totalDate = day;
+  for (const c of Object.values(trust.chars)) c.date = day;
+  return true;
 }
 
 /* ---------------- state upkeep ---------------- */
@@ -134,7 +176,8 @@ const clampInt = (v, lo, hi, fallback) => {
  */
 function normalizeTrust(trust, rules, ids, now = Date.now()) {
   const before = JSON.stringify(trust);
-  const day = gameDay(now, rules.resetHour);
+  if (trust.resetTime !== undefined && !hasResetTime(trust)) delete trust.resetTime;
+  const day = gameDay(now, resetMinutes(trust, rules) / 60);
   const { perCharacter } = rules.limits;
 
   if (!trust.chars || typeof trust.chars !== "object") trust.chars = {};
@@ -375,6 +418,11 @@ export {
   gameDay,
   trustCharacters,
   normalizeTrust,
+  setResetTime,
+  hasResetTime,
+  resetMinutes,
+  formatResetTime,
+  parseResetTime,
   giftBlock,
   giveGift,
   dateBlock,

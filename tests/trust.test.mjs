@@ -14,8 +14,12 @@ import {
   preferredGifts,
   projectAll,
   projectCharacter,
+  hasResetTime,
+  parseResetTime,
   quickGift,
+  resetMinutes,
   savingBetween,
+  setResetTime,
   setTrust,
   stepPerDay,
   togglePriority,
@@ -129,6 +133,55 @@ test("trust: counters reset at the reset hour", () => {
   assert.equal(t.log.length, 0);
   assert.equal(t.chars[ids[0]].exp, 200); // EXP is kept
   assert.equal(gameDay(new Date(2026, 0, 1, 2, 0).getTime(), 5), "2025-12-31");
+});
+
+test("trust: the player can set their own reset time", () => {
+  const t = setup();
+  assert.equal(hasResetTime(t), false);
+  assert.equal(resetMinutes(t, rules), rules.resetHour * 60);
+  assert.equal(setResetTime(t, rules, "03:30", NOON), true);
+  assert.equal(hasResetTime(t), true);
+  assert.equal(t.resetTime, "03:30");
+  giveGift(t, rules, ids[0], NOON);
+  normalizeTrust(t, rules, ids, new Date(2026, 11, 18, 3, 29).getTime()); // still the 17th
+  assert.equal(t.totalGiven, 1);
+  normalizeTrust(t, rules, ids, new Date(2026, 11, 18, 3, 30).getTime());
+  assert.equal(t.totalGiven, 0);
+  assert.equal(gameDay(new Date(2026, 0, 1, 5, 20).getTime(), 5 + 20 / 60), "2026-01-01");
+  assert.equal(gameDay(new Date(2026, 0, 1, 5, 19).getTime(), 5 + 20 / 60), "2025-12-31");
+});
+
+test("trust: setting the default time still counts as set; clearing unsets it", () => {
+  const t = setup();
+  assert.equal(setResetTime(t, rules, "05:00", NOON), true);
+  assert.equal(hasResetTime(t), true);
+  assert.equal(setResetTime(t, rules, "", NOON), true);
+  assert.equal(hasResetTime(t), false);
+  assert.equal("resetTime" in t, false);
+});
+
+test("trust: changing the reset time keeps today's counters", () => {
+  const t = setup();
+  const at4 = new Date(2026, 11, 18, 4, 0).getTime(); // still the 17th under 05:00
+  giveGift(t, rules, ids[0], at4);
+  assert.equal(setResetTime(t, rules, "03:00", at4), true); // now the 18th, but the gift still counts
+  assert.equal(t.totalGiven, 1);
+  assert.equal(t.chars[ids[0]].given, 1);
+  normalizeTrust(t, rules, ids, new Date(2026, 11, 18, 12, 0).getTime());
+  assert.equal(t.totalGiven, 1);
+});
+
+test("trust: an invalid reset time is refused and a bad saved one is dropped", () => {
+  const t = setup();
+  assert.equal(parseResetTime("25:00"), null);
+  assert.equal(parseResetTime("5:00"), null);
+  assert.equal(parseResetTime("05:30"), 330);
+  assert.equal(setResetTime(t, rules, "nope", NOON), false);
+  assert.equal("resetTime" in t, false);
+  t.resetTime = "garbage";
+  normalizeTrust(t, rules, ids, NOON);
+  assert.equal("resetTime" in t, false);
+  assert.equal(resetMinutes(t, rules), rules.resetHour * 60);
 });
 
 test("trust: no more gifts once the target level is reached", () => {

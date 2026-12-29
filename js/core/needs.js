@@ -229,6 +229,31 @@ function currentSettings(settings) {
 }
 
 /**
+ * What is kept when a character leaves the roster: their current levels (see currentSettings)
+ * plus their epiphany and implement picks exactly as they were, done ticks included.
+ */
+function savedEntry(entry) {
+  const out = { settings: currentSettings(entry.settings) };
+  if (entry.epiphany) out.epiphany = JSON.parse(JSON.stringify(entry.epiphany));
+  if (entry.implement) out.implement = JSON.parse(JSON.stringify(entry.implement));
+  return out;
+}
+
+/**
+ * Turn a savedEntry back into the fields of a fresh roster entry: { settings, epiphany?, implement? }.
+ * Also reads the older shape, where only the settings were saved. Anything the game data no longer has is dropped.
+ */
+function restoreEntry(owner, data, saved) {
+  const src = saved && saved.settings ? saved : { settings: saved };
+  const out = { settings: restoreSettings(owner, data, src.settings) };
+  if (src.epiphany && data.epiphanies?.has(src.epiphany.id)) out.epiphany = { id: src.epiphany.id, done: !!src.epiphany.done };
+  if (src.implement && data.implementSets?.has(src.implement.id)) {
+    out.implement = { id: src.implement.id, done: Object.fromEntries(data.implementSlots.map((sl) => [sl.id, src.implement.done?.[sl.id] === true])) };
+  }
+  return out;
+}
+
+/**
  * Put saved current levels (see currentSettings) back on top of fresh default settings, for a
  * character added to the roster again. Anything the game data no longer has is skipped.
  */
@@ -290,4 +315,4 @@ function advanceSettings(settings, partial) {
   return out;
 }
 
-export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, currentSettings, restoreSettings, repairState, partialDefaults, partialSettings, advanceSettings };
+export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, currentSettings, restoreSettings, savedEntry, restoreEntry, repairState, partialDefaults, partialSettings, advanceSettings };

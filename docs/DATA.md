@@ -67,7 +67,7 @@ Tiers are listed lowest → highest. Crafting only goes up.
   "defaultMode": "preferred-purple",
   "limits": { "perCharacter": 3, "total": 12 },             // gifts per companion / across everyone, per day
   "dates": { "exp": 30, "total": 2 },                       // Trust EXP per date / dates per day across everyone
-  "resetHour": 5,                                           // local hour the daily counters roll over
+  "resetHour": 5,                                           // default local hour the daily counters roll over, used until the player sets their own (state.trust.resetTime, Data tab)
   "excluded": ["detective"] }                               // characters that have no Trust
 ```
 Gift modes are fixed in code: `preferred-purple`, `preferred-gold`, `purple`, `gold`. `gifts.json` lists each companion's preferred gifts for display; the tracker does not infer the gift type from them, so the player picks the mode per character. Standard gifts are purple and premium gifts are gold. Dates are logged with the Date button on priority cards: a flat `dates.exp` Trust EXP each, `dates.total` a day shared by everyone (any companion, repeats allowed), no Antique Coins, and they are not part of the projections. Silvernia Ramble outings use a separate Action Point allowance and are not tracked.

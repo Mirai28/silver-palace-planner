@@ -7,7 +7,7 @@
  *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled?, epiphany?: { id, done }, implement?: { id, done: { [slotId]: boolean } } }],
  *   inventory: { [itemSlug]: number },
  *   dropDefaults: { categories, dungeons }   // per-run drop amounts the player entered, see core/drops.js
- *   saved:     { [characterId]: settings }   // current levels of characters removed from the roster, see needs.js currentSettings
+ *   saved:     { [characterId]: settings }   // what characters removed from the roster had (levels + epiphany / implement picks), see needs.js savedEntry
  *   nextId:    number,
  *   collapsed: string[]   // ids of collapsed sections
  *   trust:     { chars, priority, log, totalGiven, totalDates, totalDate }   // gift tracker, see core/trust.js
@@ -18,7 +18,7 @@
 import { freshTrust } from "./trust.js";
 
 const STORAGE_KEY = "silver_palace_planner_v1";
-const STATE_VERSION = 6; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added; 4: crisisLevel; 5: dropDefaults replaces crisisLevel; 6: saved levels of removed characters
+const STATE_VERSION = 6; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added; 4: crisisLevel; 5: dropDefaults replaces crisisLevel; 6: saved progress of removed characters
 
 const listeners = new Set();
 
