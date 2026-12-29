@@ -1,6 +1,6 @@
 /** Character / Motive tab, edit mode: set from -> to targets for one roster entry. */
 import { getEntity, skillSteps } from "../core/data.js";
-import { fulfil } from "../core/fulfillment.js";
+import { fulfil, hasShortfall } from "../core/fulfillment.js";
 import { checkpoints } from "../core/levels.js";
 import { computeNeeds, entryWarnings, skillRange } from "../core/needs.js";
 import { copyNumber, getEntryById } from "../core/state.js";
@@ -43,6 +43,7 @@ function renderEditor(panel) {
   const needs = computeNeeds(entry, data);
   const rows = fulfil(needs, state.inventory, data);
   const hasNeeds = Object.keys(needs).length > 0;
+  const short = hasShortfall(rows);
 
   panel.innerHTML = `
   <div class="entity-header">
@@ -58,7 +59,7 @@ function renderEditor(panel) {
       <button class="btn" data-action="back-to-browser">← All</button>
       ${isChar ? "" : `<button class="btn" data-action="duplicate-entry" title="Add another copy of this motive, levelled independently">＋ Add copy</button>`}
       ${hasPartialRange(entry) ? `<button class="btn btn-partial" data-action="partial" title="Record progress on part of the plan: spends only those materials and keeps your targets">Partial</button>` : ""}
-      <button class="btn btn-done" data-action="mark-done" title="Spend the materials and set current = target">✓ Mark done</button>
+      <button class="btn btn-done" data-action="mark-done" ${short ? "disabled" : ""} title="${short ? "Not enough materials yet: add to your inventory first" : "Spend the materials and set current = target"}">✓ Mark done</button>
       <button class="btn btn-danger" data-action="remove-entry">✕ Remove</button>
     </div>
   </div>

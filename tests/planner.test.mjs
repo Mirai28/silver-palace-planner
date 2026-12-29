@@ -164,3 +164,43 @@ test("state: a version 1 save is migrated, repaired and stamped with the current
   importJson(exportJson());
   assert.deepEqual(getState().roster[0].settings.skills["passive-skill"], { from: 0, to: 1 });
 });
+
+/* ---------- removed characters keep their current levels ---------- */
+
+test("removing a character saves their current levels; adding them again restores them", async () => {
+  const { currentSettings, restoreSettings } = await import("../js/core/needs.js");
+  const { saveRemoved, takeSaved, migrate } = await import("../js/core/state.js");
+  const [id, owner] = [...data.characters].find(([, c]) => c.skills.length);
+  const base = defaultSettings("character", owner, data);
+  const sk = owner.skills[0];
+  const { min, max } = skillRange(owner, sk, data);
+  const settings = structuredClone(base);
+  settings.skills[sk.id] = { from: min + 1 <= max ? min + 1 : min, to: max };
+  settings.nodes[0] = 2; // unlocked: kept
+  settings.nodes[1] = 1; // only planned: forgotten
+
+  const kept = currentSettings(settings);
+  assert.deepEqual(kept.skills[sk.id], { from: settings.skills[sk.id].from, to: settings.skills[sk.id].from });
+  assert.deepEqual(kept.nodes.slice(0, 2), [2, 0]);
+
+  const s = migrate({ roster: [] });
+  saveRemoved(s, id, kept);
+  const back = restoreSettings(owner, data, takeSaved(s, id));
+  assert.deepEqual(back.skills[sk.id], kept.skills[sk.id]);
+  assert.deepEqual(back.nodes.slice(0, 2), [2, 0]);
+  assert.equal(takeSaved(s, id), undefined);
+  assert.deepEqual(restoreSettings(owner, data, undefined), base);
+});
+
+test("hasShortfall: true only when the inventory cannot cover the needs", async () => {
+  const { fulfil, hasShortfall } = await import("../js/core/fulfillment.js");
+  const [id, owner] = [...data.characters].find(([, c]) => c.skills.length);
+  const settings = defaultSettings("character", owner, data);
+  settings.level.to = "80";
+  const needs = computeNeeds({ type: "character", ref: id, settings }, data);
+  assert.ok(Object.keys(needs).length > 0);
+  assert.equal(hasShortfall(fulfil(needs, {}, data)), true);
+  const plenty = Object.fromEntries(Object.keys(needs).map((k) => [k, 1e9]));
+  assert.equal(hasShortfall(fulfil(needs, plenty, data)), false);
+  assert.equal(hasShortfall(fulfil({}, {}, data)), false);
+});

@@ -6,8 +6,8 @@
  */
 import * as store from "./core/state.js";
 import { fetchReader, getEntity, loadData, nodeTemplate } from "./core/data.js";
-import { consume } from "./core/fulfillment.js";
-import { completeSettings, computeNeeds, defaultSettings, nodeStates, repairState } from "./core/needs.js";
+import { consume, fulfil, hasShortfall } from "./core/fulfillment.js";
+import { completeSettings, computeNeeds, currentSettings, defaultSettings, nodeStates, repairState, restoreSettings } from "./core/needs.js";
 import { renderBrowser } from "./ui/browser.js";
 import { openClaimModal } from "./ui/claim.js";
 import { ctx, imgFailed, imgLoaded } from "./ui/components.js";
@@ -63,11 +63,24 @@ function addEntry(type, ref) {
   let entry = store.findEntry(type, ref);
   if (!entry) {
     store.update((s) => {
-      entry = { id: s.nextId++, type, ref, settings: defaultSettings(type, owner, ctx.data) };
+      // a character removed earlier comes back at the levels they had (motives always start fresh)
+      const saved = type === "character" ? store.takeSaved(s, ref) : undefined;
+      const settings = type === "character" ? restoreSettings(owner, ctx.data, saved) : defaultSettings(type, owner, ctx.data);
+      entry = { id: s.nextId++, type, ref, settings };
       s.roster.push(entry);
     });
   }
   return entry;
+}
+
+/** Take an entry off the roster and go to the Summary tab. A character's current levels are saved first (motives are simply dropped). */
+function removeFromRoster(id) {
+  store.update((s) => {
+    const e = s.roster.find((x) => x.id === id);
+    if (e?.type === "character" && e.settings) store.saveRemoved(s, e.ref, currentSettings(e.settings));
+    s.roster = s.roster.filter((x) => x.id !== id);
+  });
+  goTo("summary"); // the editor it was open in is gone, so land on the roster
 }
 
 const actions = {
@@ -147,6 +160,7 @@ const actions = {
   async "mark-done"() {
     const entry = store.getEntryById(nav.entryId);
     if (!entry) return;
+    if (hasShortfall(fulfil(computeNeeds(entry, ctx.data), ctx.state.inventory, ctx.data))) return toast("Not enough materials to mark this done");
     const ok = await confirmDialog(
       "Mark as done?",
       "This spends the required materials from your inventory (crafting where needed) and sets each current level to its target.",
@@ -160,14 +174,18 @@ const actions = {
       e.settings = completeSettings(e.settings);
     });
     toast("Marked done");
+    // a finished character can leave the roster right away; their levels are saved for when they return
+    if (entry.type === "character") {
+      const remove = await confirmDialog("Remove from roster?", "Their current levels are saved and come back if you add them again.", { confirmLabel: "Remove", cancelLabel: "Keep", danger: true });
+      if (remove) removeFromRoster(entry.id);
+    }
   },
   async "remove-entry"() {
-    if (!(await confirmDialog("Remove from roster?", "Your inventory is not changed.", { confirmLabel: "Remove", danger: true }))) return;
-    const id = nav.entryId;
-    nav.entryId = null;
-    store.update((s) => {
-      s.roster = s.roster.filter((e) => e.id !== id);
-    });
+    const cur = store.getEntryById(nav.entryId);
+    const keeps = cur?.type === "character";
+    const note = keeps ? "Your inventory is not changed. Their current levels are saved and come back if you add them again." : "Your inventory is not changed.";
+    if (!(await confirmDialog("Remove from roster?", note, { confirmLabel: "Remove", danger: true }))) return;
+    removeFromRoster(nav.entryId);
   },
   ...epiphanyActions,
   ...implementActions,

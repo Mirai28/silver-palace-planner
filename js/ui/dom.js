@@ -72,13 +72,13 @@ function openModal(html, { onClose } = {}) {
 }
 
 /** Ask the player to confirm something. Resolves true/false. */
-function confirmDialog(title, sub, { confirmLabel = "Confirm", danger = false } = {}) {
+function confirmDialog(title, sub, { confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false } = {}) {
   return new Promise((resolve) => {
     const { close, root } = openModal(
       `<div class="modal-title">${esc(title)}</div>
      <div class="modal-sub">${esc(sub)}</div>
      <div class="modal-actions">
-       <button class="btn" data-close data-no>Cancel</button>
+       <button class="btn" data-close data-no>${esc(cancelLabel)}</button>
        <button class="btn ${danger ? "btn-danger" : "btn-primary"}" data-yes>${esc(confirmLabel)}</button>
      </div>`,
       { onClose: () => resolve(false) },

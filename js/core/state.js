@@ -7,6 +7,7 @@
  *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled?, epiphany?: { id, done }, implement?: { id, done: { [slotId]: boolean } } }],
  *   inventory: { [itemSlug]: number },
  *   dropDefaults: { categories, dungeons }   // per-run drop amounts the player entered, see core/drops.js
+ *   saved:     { [characterId]: settings }   // current levels of characters removed from the roster, see needs.js currentSettings
  *   nextId:    number,
  *   collapsed: string[]   // ids of collapsed sections
  *   trust:     { chars, priority, log, totalGiven, totalDates, totalDate }   // gift tracker, see core/trust.js
@@ -17,12 +18,12 @@
 import { freshTrust } from "./trust.js";
 
 const STORAGE_KEY = "silver_palace_planner_v1";
-const STATE_VERSION = 5; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added; 4: crisisLevel; 5: dropDefaults replaces crisisLevel
+const STATE_VERSION = 6; // 2: passive skills run Lv 0-1 (were 1-2); 3: gift / Trust tracker added; 4: crisisLevel; 5: dropDefaults replaces crisisLevel; 6: saved levels of removed characters
 
 const listeners = new Set();
 
 function fresh() {
-  return { version: STATE_VERSION, roster: [], inventory: {}, dropDefaults: { categories: {}, dungeons: {} }, nextId: 1, collapsed: [], trust: freshTrust() };
+  return { version: STATE_VERSION, roster: [], inventory: {}, saved: {}, dropDefaults: { categories: {}, dungeons: {} }, nextId: 1, collapsed: [], trust: freshTrust() };
 }
 
 let state = fresh();
@@ -47,6 +48,7 @@ function migrate(raw) {
   if (!Array.isArray(s.roster)) s.roster = [];
   if (!s.inventory || typeof s.inventory !== "object") s.inventory = {};
   if (!Array.isArray(s.collapsed)) s.collapsed = [];
+  if (!s.saved || typeof s.saved !== "object" || Array.isArray(s.saved)) s.saved = {};
   delete s.crisisLevel;
   const isMap = (o) => o && typeof o === "object" && !Array.isArray(o);
   s.dropDefaults = { categories: isMap(s.dropDefaults?.categories) ? s.dropDefaults.categories : {}, dungeons: isMap(s.dropDefaults?.dungeons) ? s.dropDefaults.dungeons : {} };
@@ -126,8 +128,20 @@ function copyNumber(entry) {
   return same.length > 1 ? same.indexOf(entry) + 1 : 0;
 }
 
+/** Remember where a removed character stood, so adding them again starts from there. Call inside `update`. */
+function saveRemoved(s, ref, settings) {
+  s.saved[ref] = settings;
+}
+
+/** Take back a character's saved levels (undefined when none). Call inside `update`. */
+function takeSaved(s, ref) {
+  const settings = s.saved[ref];
+  delete s.saved[ref];
+  return settings;
+}
+
 function getEntryById(id) {
   return state.roster.find((e) => e.id === id);
 }
 
-export { STORAGE_KEY, STATE_VERSION, migrate, setRepair, getState, subscribe, save, load, update, exportJson, importJson, reset, findEntry, getEntryById, copyNumber };
+export { STORAGE_KEY, STATE_VERSION, migrate, setRepair, getState, subscribe, save, load, update, exportJson, importJson, reset, findEntry, getEntryById, copyNumber, saveRemoved, takeSaved };

@@ -65,6 +65,11 @@ function fulfil(needs, inventory, data) {
   return rows;
 }
 
+/** True when the rows from `fulfil` show anything the inventory cannot cover (even after crafting). */
+function hasShortfall(rows) {
+  return Object.values(rows).some((r) => r.short > 0);
+}
+
 /** Inventory after paying `needs` (never negative). */
 function consume(needs, inventory, data) {
   const inv = { ...inventory };
@@ -107,4 +112,4 @@ function sumNeeds(list) {
   return total;
 }
 
-export { fulfil, consume, sumNeeds };
+export { fulfil, consume, hasShortfall, sumNeeds };

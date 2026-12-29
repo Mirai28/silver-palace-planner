@@ -215,6 +215,41 @@ function completeSettings(settings) {
   return out;
 }
 
+/**
+ * What is kept when a character is removed from the roster: only where they stand now.
+ * Every target drops back to its current level, planned stat nodes are forgotten, unlocked ones stay.
+ * Gear picks (epiphany / implement) are not part of it.
+ */
+function currentSettings(settings) {
+  const out = JSON.parse(JSON.stringify(settings));
+  if (out.level) out.level.to = out.level.from;
+  for (const r of Object.values(out.skills || {})) r.to = r.from;
+  if (out.nodes) out.nodes = nodeStates(out.nodes, Array.isArray(out.nodes) ? out.nodes.length : 12).map((x) => (x === NODE_DONE ? NODE_DONE : NODE_NONE));
+  return out;
+}
+
+/**
+ * Put saved current levels (see currentSettings) back on top of fresh default settings, for a
+ * character added to the roster again. Anything the game data no longer has is skipped.
+ */
+function restoreSettings(owner, data, saved) {
+  const out = defaultSettings("character", owner, data);
+  if (!saved) return out;
+  const ids = checkpoints("character", data.progression).map((c) => c.id);
+  const lvl = String(saved.level?.from);
+  if (ids.includes(lvl)) out.level = { from: lvl, to: lvl };
+  for (const sk of owner.skills) {
+    const v = Number(saved.skills?.[sk.id]?.from);
+    const { min, max } = skillRange(owner, sk, data);
+    if (Number.isInteger(v) && v >= min && v <= max) out.skills[sk.id] = { from: v, to: v };
+  }
+  if (saved.nodes) {
+    const kept = nodeStates(saved.nodes, out.nodes.length);
+    out.nodes = out.nodes.map((_, i) => (kept[i] === NODE_DONE ? NODE_DONE : NODE_NONE));
+  }
+  return out;
+}
+
 /* ---------------- partial fulfilment ---------------- */
 
 /**
@@ -255,4 +290,4 @@ function advanceSettings(settings, partial) {
   return out;
 }
 
-export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, repairState, partialDefaults, partialSettings, advanceSettings };
+export { NODE_NONE, NODE_PLANNED, NODE_DONE, nodeStates, skillRange, defaultSettings, computeNeeds, entryWarnings, completeSettings, currentSettings, restoreSettings, repairState, partialDefaults, partialSettings, advanceSettings };
