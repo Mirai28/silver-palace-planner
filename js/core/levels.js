@@ -64,9 +64,14 @@ function expToItems(totalExp, expItems) {
     const e = sorted[idx].exp;
     const k = Math.floor(rem / e);
     const a = best(rem - k * e, idx + 1); // use k of this item, finish with smaller ones
-    const optA = { waste: a.waste, count: a.count + k, picks: k ? [[idx, k], ...a.picks] : a.picks };
+    let res = { waste: a.waste, count: a.count + k, picks: k ? [[idx, k], ...a.picks] : a.picks };
     const optB = { waste: (k + 1) * e - rem, count: k + 1, picks: [[idx, k + 1]] }; // overshoot with one more
-    const res = optA.waste < optB.waste || (optA.waste === optB.waste && optA.count <= optB.count) ? optA : optB;
+    if (optB.waste < res.waste || (optB.waste === res.waste && optB.count < res.count)) res = optB;
+    if (k > 0) {
+      const c = best(rem - (k - 1) * e, idx + 1); // try one fewer so smaller items can hit exact totals (e.g. 6000 = 3x2000)
+      const optC = { waste: c.waste, count: c.count + k - 1, picks: k - 1 ? [[idx, k - 1], ...c.picks] : c.picks };
+      if (optC.waste < res.waste || (optC.waste === res.waste && optC.count < res.count)) res = optC;
+    }
     memo.set(key, res);
     return res;
   }

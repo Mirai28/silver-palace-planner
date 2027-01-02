@@ -487,28 +487,25 @@ body.roster-dragging * {
 
 /* ---- targets + stat nodes in one card ---- */
 .methods { display: grid; grid-template-columns: minmax(250px, 340px) 1fr minmax(240px, 300px); background: var(--panel); border: 1px solid var(--border); }
-.methods.single { grid-template-columns: 1fr; }
 .methods-col { padding: 14px 16px 12px; min-width: 0; }
 .methods-nodes { border-left: 1px solid var(--border); background: radial-gradient(ellipse at 50% 0%, rgba(126, 184, 201, 0.07), transparent 65%); }
 .methods-gear { border-left: 1px solid var(--border); }
 .methods-head { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-.methods:not(.single) .upgrade-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.methods:not(.single) .upgrade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 8px 0; }
-.methods:not(.single) .upgrade-row:last-child { border-bottom: 0; }
-.methods:not(.single) .upgrade-row-sub { min-height: 0; margin: 0; }
-.methods:not(.single) .upgrade-row { min-width: 0; }
-.methods:not(.single) .upgrade-row-text { flex: 1; min-width: 0; }
+.methods .upgrade-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.methods .upgrade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 8px 0; min-width: 0; }
+.methods .upgrade-row:last-child { border-bottom: 0; }
+.methods .upgrade-row-sub { min-height: 0; margin: 0; }
+.methods .upgrade-row-text { flex: 1; min-width: 0; }
 .methods-nodes { display: flex; flex-direction: column; }
 /* the fan keeps a fixed, comfortable size (about 60px nodes) and is pinned to the top of the column, so it never moves when the Gear column grows (e.g. picking an Implement set) */
 .methods .fan-scroll { flex: 1; display: flex; align-items: flex-start; justify-content: center; min-height: 0; margin-bottom: 0; padding-top: 34px; }
 .methods .fan-board { min-width: 0; }
 @media (max-width: 1100px) {
-  .methods:not(.single) { grid-template-columns: minmax(250px, 340px) 1fr; }
+  .methods { grid-template-columns: minmax(250px, 340px) 1fr; }
   .methods-gear { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
 }
 @media (max-width: 800px) {
   .methods { grid-template-columns: 1fr; }
-  .methods:not(.single) { grid-template-columns: 1fr; }
   .methods-nodes { border-left: 0; border-top: 1px solid var(--border); }
   .methods .fan-scroll { padding-top: 6px; } /* stacked: nothing to line up with */
 }
@@ -570,10 +567,6 @@ body.roster-dragging * {
   padding: 14px 16px;
   margin-bottom: 12px;
 }
-.data-box h3 {
-  font-size: 13px;
-  margin-bottom: 6px;
-}
 .data-box p {
   color: var(--text-dim);
   margin-bottom: 10px;
@@ -583,13 +576,6 @@ body.roster-dragging * {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-}
-textarea.text-input {
-  width: 100%;
-  min-height: 90px;
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
-  margin-bottom: 8px;
 }
 
 /* ---- drop amounts window ---- */
@@ -721,8 +707,8 @@ textarea.text-input {
 .fan-node:disabled { cursor: default; }
 
 /* ---- epiphanies: editor picker and Hilbert's Hotel cards ---- */
-.methods:not(.single) .upgrade-row.epiphany-row,
-.methods:not(.single) .upgrade-row.implement-row { flex-direction: column; align-items: stretch; gap: 6px; }
+.methods .upgrade-row.epiphany-row,
+.methods .upgrade-row.implement-row { flex-direction: column; align-items: stretch; gap: 6px; }
 .epi-controls { position: relative; display: flex; align-items: stretch; gap: 6px; }
 .epi-done-btn { flex: none; width: 34px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border2); color: var(--text-muted); font: inherit; font-size: 15px; cursor: pointer; }
 .epi-done-btn:hover { border-color: var(--accent); color: var(--accent); }

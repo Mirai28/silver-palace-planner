@@ -24,7 +24,6 @@
   color: var(--text);
   font-size: 13px;
 }
-.btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* summaries */
 .trust-summary-bar {

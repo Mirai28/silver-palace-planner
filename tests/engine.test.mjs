@@ -4,9 +4,9 @@ import { loadGameData } from "./helpers.mjs";
 import { checkpoints, expBetween, expToItems } from "../js/core/levels.js";
 import { advanceSettings, completeSettings, computeNeeds, defaultSettings, entryWarnings, NODE_DONE, NODE_PLANNED, nodeStates, partialDefaults, partialSettings } from "../js/core/needs.js";
 import { consume, fulfil } from "../js/core/fulfillment.js";
-import { bestFarm, bucketDeficit, bucketsFor, candidateDungeon } from "../js/core/farm.js";
+import { bestFarm, bucketsFor, candidateDungeon } from "../js/core/farm.js";
 import { categoryAmount, categorySlots, clearDropDefaults, dropSource, dropsFor, followCategory, saveDropDefaults, setCategoryAmount, setDungeonAmount } from "../js/core/drops.js";
-import { consumeGroup, solveGroup } from "../js/core/tiers.js";
+import { consumeGroup, craftUp, solveGroup } from "../js/core/tiers.js";
 
 const data = await loadGameData();
 
@@ -48,6 +48,16 @@ test("consumeGroup performs the crafts then pays", () => {
   assert.deepEqual(consumeGroup([0, 1, 0], [0, 5, 0], 3), [0, 4, 0]);
 });
 
+test("craftUp crafts across multiple tiers and refuses when lower tiers are short", () => {
+  assert.deepEqual(craftUp([9, 0, 0], 2, 1, 3), [0, 0, 1]);
+  assert.deepEqual(craftUp([3, 2, 0], 2, 1, 3), [0, 0, 1]);
+  assert.deepEqual(craftUp([0, 6, 1], 2, 2, 3), [0, 0, 3]);
+  assert.equal(craftUp([8, 0, 0], 2, 1, 3), null);
+  assert.equal(craftUp([0, 0, 0], 2, 1, 3), null);
+  assert.equal(craftUp([3, 0, 0], 0, 1, 3), null);
+  assert.equal(craftUp([3, 0, 0], 1, 0, 3), null);
+});
+
 /* ---------- levels ---------- */
 
 test("checkpoints: characters stop at 80, motives get a final 80A", () => {
@@ -67,11 +77,14 @@ test("exp curve matches in-game values (README: 1->2 = 1000, 19->20 = 9050, 20->
 
 test("expToItems covers the exp with minimal waste", () => {
   const items = data.progression.characterExpItems; // 2000 / 5000 / 10000 / 20000
-  const counts = expToItems(7000, items);
-  const total = Object.entries(counts).reduce((s, [k, n]) => s + n * items.find((i) => i.item === k).exp, 0);
-  assert.equal(total, 7000);
-  const odd = expToItems(7001, items);
-  const t2 = Object.entries(odd).reduce((s, [k, n]) => s + n * items.find((i) => i.item === k).exp, 0);
+  const sum = (counts, pool = items) => Object.entries(counts).reduce((s, [k, n]) => s + n * pool.find((i) => i.item === k).exp, 0);
+  assert.equal(sum(expToItems(7000, items)), 7000);
+  assert.equal(sum(expToItems(6000, items)), 6000);
+  assert.equal(sum(expToItems(8000, items)), 8000);
+  assert.equal(sum(expToItems(326000, items)), 326000);
+  const motiveItems = data.progression.motiveExpItems; // 1600 / 4000 / 8000 / 16000
+  assert.equal(sum(expToItems(4800, motiveItems), motiveItems), 4800);
+  const t2 = sum(expToItems(7001, items));
   assert.ok(t2 >= 7001 && t2 - 7001 < 2000);
 });
 
@@ -228,6 +241,18 @@ test("consume pays needs and keeps the rest", () => {
   assert.equal(inv["can-conch"], 4);
 });
 
+test("consume: exp auto-place uses lowest tier first and refunds overshoot only in lowest tier", () => {
+  const [v1, v2, , v4] = data.progression.characterExpItems.map((e) => e.item); // 2k, 5k, 10k, 20k
+  // need 20k, own 9x2k (18k) + 1x20k (20k): spends all 9x2k + 1x20k (38k), refunds floor(18k / 2k) = 9x2k
+  const r1 = consume({ [v4]: 1 }, { [v1]: 9, [v4]: 1 }, data);
+  assert.equal(r1[v1], 9);
+  assert.equal(r1[v4], 0);
+  // need 2500 (e.g. 1x5k need minus... test via direct items), own 1x5k: overshoots by 2500 -> refunds 1x2k (500 left over doesn't fit)
+  const r2 = consume({ [v1]: 1, [v2]: 1 }, { [v1]: 0, [v2]: 2 }, data); // need 7k, spends 2x5k=10k, overshoot 3k -> refunds 1x2k
+  assert.equal(r2[v1], 1);
+  assert.equal(r2[v2], 0);
+});
+
 /* ---------- farm estimates: amounts come from the player ---------- */
 
 const stateWith = (categories = {}, dungeons = {}) => ({ dropDefaults: { categories, dungeons } });
@@ -381,7 +406,8 @@ test("exp buckets are farmed in daily dungeons, never in Case Review (3 claims a
   const daily = { "exp-r2": 3 };
   const state = { inventory: {}, dropDefaults: { categories: { "daily-routine": daily }, dungeons: { "Farewells and Cinders": fc } } };
   const where = Object.fromEntries(bucketsFor(section, needs, data).map((b) => [b.title, bestFarm(b, rows, data, state)?.where]));
-  assert.deepEqual(where, { "Character Exp Items": "Combat Training", "Motive Exp Items": "Motive Analysis" });
+  assert.deepEqual(where, { "Combat Training": "Combat Training", "Motive Analysis": "Motive Analysis" });
+  assert.equal(bucketsFor(section, { ounce: 100 }, data)[0].title, "Funds Gathering");
   // with only Case Review amounts saved, the exp cards have no estimate rather than a wrong one
   const only = { inventory: {}, dropDefaults: { categories: {}, dungeons: { "Farewells and Cinders": fc } } };
   for (const b of bucketsFor(section, needs, data)) assert.equal(bestFarm(b, rows, data, only), null);

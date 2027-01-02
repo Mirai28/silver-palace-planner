@@ -52,15 +52,33 @@ function toast(message, { actionLabel, onAction, duration } = {}) {
 
 /* ---------------- modal ---------------- */
 
+const modalStack = [];
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && !ev.defaultPrevented && modalStack.length) {
+    ev.preventDefault();
+    modalStack[modalStack.length - 1].close();
+  }
+});
+
 /** Show a modal with arbitrary HTML. Returns a close() function. */
 function openModal(html, { onClose } = {}) {
+  const prevFocus = document.activeElement;
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay open";
-  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  let closed = false;
+  const entry = {};
   const close = () => {
+    if (closed) return;
+    closed = true;
+    const idx = modalStack.indexOf(entry);
+    if (idx >= 0) modalStack.splice(idx, 1);
     overlay.remove();
     onClose?.();
+    if (prevFocus?.isConnected) prevFocus.focus?.();
   };
+  entry.close = close;
+  modalStack.push(entry);
   overlay.addEventListener("mousedown", (e) => {
     if (e.target === overlay) close();
   });
@@ -68,6 +86,7 @@ function openModal(html, { onClose } = {}) {
     if (e.target.closest("[data-close]")) close();
   });
   document.body.appendChild(overlay);
+  overlay.querySelector(".modal")?.focus?.();
   return { close, root: overlay };
 }
 

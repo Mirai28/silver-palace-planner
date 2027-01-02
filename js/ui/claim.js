@@ -3,7 +3,7 @@ import { compareItems } from "../core/data.js";
 import { dropsFor, saveDropDefaults } from "../core/drops.js";
 import { update } from "../core/state.js";
 import { ctx, IMG, img } from "./components.js";
-import { esc, fmt, openModal, toast } from "./dom.js";
+import { esc, openModal, toast } from "./dom.js";
 
 /** Every item `dungeon` can drop, with its saved average per run (0 = nothing entered yet). */
 function dungeonRewards(dungeon, state, data) {
@@ -23,7 +23,7 @@ function dungeonRewards(dungeon, state, data) {
 }
 
 /** After a claim with edited amounts: save them as the default for nothing, this dungeon, or its whole category. */
-function askUpdateDefaults(dungeon, amounts, data) {
+function askUpdateDefaults(dungeon, amounts, data, { onSaved } = {}) {
   const cat = data.categories[dungeon.category];
   const { close, root } = openModal(`
   <div class="modal-title">Update default drop amounts?</div>
@@ -38,7 +38,8 @@ function askUpdateDefaults(dungeon, amounts, data) {
     if (!btn) return;
     update((s) => saveDropDefaults(s, dungeon, btn.dataset.scope, amounts, data));
     close();
-    toast("Default drop amounts updated");
+    if (onSaved) onSaved();
+    else toast("Default drop amounts updated");
   });
 }
 
@@ -90,7 +91,8 @@ function openClaimModal(where) {
     const m = mult();
     update((s) => {
       for (const input of inputs) {
-        const n = Math.max(0, Math.floor(Number(input.value) || 0));
+        const raw = Number(input.value);
+        const n = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
         if (n !== Math.round(Number(input.dataset.avg) * m)) changed[input.dataset.slug] = n / m;
         if (!n) continue;
         s.inventory[input.dataset.slug] = (Number(s.inventory[input.dataset.slug]) || 0) + n;
@@ -98,19 +100,27 @@ function openClaimModal(where) {
       }
     });
     close();
-    if (Object.keys(added).length) {
-      toast("Claimed", {
-        actionLabel: "Undo",
-        onAction() {
-          // take back exactly what this claim added; edits made since stay
-          update((s) => {
-            for (const [slug, n] of Object.entries(added)) s.inventory[slug] = Math.max(0, (Number(s.inventory[slug]) || 0) - n);
-          });
-          toast("Claim undone");
-        },
-      });
-    } else if (!Object.keys(changed).length) return toast("Nothing to claim");
-    if (Object.keys(changed).length) askUpdateDefaults(dungeon, changed, data);
+    const hasAdded = Object.keys(added).length > 0;
+    const hasChanged = Object.keys(changed).length > 0;
+    if (!hasAdded && !hasChanged) return toast("Nothing to claim");
+    let undone = false;
+    const undoOpts = hasAdded
+      ? {
+          actionLabel: "Undo",
+          onAction() {
+            if (undone) return;
+            undone = true;
+            // take back exactly what this claim added; edits made since stay
+            update((s) => {
+              for (const [slug, n] of Object.entries(added)) s.inventory[slug] = Math.max(0, (Number(s.inventory[slug]) || 0) - n);
+            });
+            toast("Claim undone");
+          },
+        }
+      : undefined;
+    const undoToast = (msg) => (undoOpts && !undone ? toast(msg, undoOpts) : toast(msg));
+    if (hasAdded) undoToast("Claimed");
+    if (hasChanged) askUpdateDefaults(dungeon, changed, data, { onSaved: () => (hasAdded ? undoToast("Claimed · default drop amounts updated") : toast("Default drop amounts updated")) });
   });
 }
 

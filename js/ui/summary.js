@@ -4,7 +4,7 @@ import { fulfil, sumNeeds } from "../core/fulfillment.js";
 import { computeNeeds } from "../core/needs.js";
 import { copyNumber } from "../core/state.js";
 import { collapsible, ctx, entityImg } from "./components.js";
-import { esc, fmt } from "./dom.js";
+import { esc } from "./dom.js";
 import { renderHotel } from "./epiphanies.js";
 import { renderOverhaul } from "./implements.js";
 import { renderMaterialSections } from "./materials-view.js";
@@ -15,9 +15,9 @@ function rosterCards() {
     .map((e) => {
       const owner = getEntity(data, e.type, e.ref);
       if (!owner) return "";
-      return `<div class="roster-card ${e.disabled ? "disabled" : ""}" data-id="${e.id}" data-action="open-entry"
-        title="${esc(owner.name)} (${e.type})">
-      <button class="roster-card-toggle" data-action="toggle-entry" data-id="${e.id}" title="${e.disabled ? "Include in totals" : "Exclude from totals"}">${e.disabled ? "○" : "●"}</button>
+      return `<div class="roster-card ${e.disabled ? "disabled" : ""}" data-id="${esc(e.id)}" data-action="open-entry"
+        title="${esc(owner.name)} (${esc(e.type)})">
+      <button class="roster-card-toggle" data-action="toggle-entry" data-id="${esc(e.id)}" title="${e.disabled ? "Include in totals" : "Exclude from totals"}">${e.disabled ? "○" : "●"}</button>
       <div class="roster-card-img">${entityImg(e.type, owner)}</div>
       <div class="roster-card-body">
         <div class="roster-card-name">${esc(owner.name)}${copyNumber(e) ? ` #${copyNumber(e)}` : ""}</div>

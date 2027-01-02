@@ -22,7 +22,10 @@ function expKinds(data) {
 
 function fulfil(needs, inventory, data) {
   const rows = {};
-  const num = (slug) => Number(inventory[slug]) || 0;
+  const num = (slug) => {
+    const n = Number(inventory[slug]);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
 
   // 1. tiered groups
   for (const [gid, group] of Object.entries(data.groups)) {
@@ -73,7 +76,10 @@ function hasShortfall(rows) {
 /** Inventory after paying `needs` (never negative). */
 function consume(needs, inventory, data) {
   const inv = { ...inventory };
-  const num = (slug) => Number(inv[slug]) || 0;
+  const num = (slug) => {
+    const n = Number(inv[slug]);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
 
   const done = new Set();
   for (const group of Object.values(data.groups)) {
@@ -89,12 +95,19 @@ function consume(needs, inventory, data) {
   for (const items of Object.values(expKinds(data))) {
     let remaining = items.reduce((sum, e) => sum + (needs[e.item] || 0) * e.exp, 0);
     if (remaining <= 0) continue;
-    for (const e of [...items].sort((a, b) => a.exp - b.exp)) {
+    const sorted = [...items].sort((a, b) => a.exp - b.exp);
+    for (const e of sorted) {
       done.add(e.item);
       if (remaining <= 0) continue;
       const take = Math.min(num(e.item), Math.ceil(remaining / e.exp));
       inv[e.item] = num(e.item) - take;
       remaining -= take * e.exp;
+    }
+    // Emulate the game's auto-place: refund unused overshoot in the lowest-tier item only.
+    if (remaining < 0) {
+      const smallest = sorted[0];
+      const refund = Math.floor(-remaining / smallest.exp);
+      if (refund > 0) inv[smallest.item] = num(smallest.item) + refund;
     }
   }
 

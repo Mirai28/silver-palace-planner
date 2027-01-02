@@ -60,4 +60,27 @@ function consumeGroup(need, have, ratio = 3) {
   return out.map((v, t) => Math.max(0, v - need[t]));
 }
 
-export { solveGroup, consumeGroup };
+/**
+ * Craft `count` items of `targetTier` from lower tiers (cascading upward at `ratio`:1).
+ * Returns the updated stock array, or null when lower tiers cannot cover the craft.
+ */
+function craftUp(have, targetTier, count, ratio = 3) {
+  if (!Number.isInteger(count) || count <= 0 || !Number.isInteger(targetTier) || targetTier < 1 || targetTier >= have.length) return null;
+  const out = have.map((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  });
+  let need = count * ratio;
+  for (let t = targetTier - 1; t >= 0; t--) {
+    const use = Math.min(out[t], need);
+    out[t] -= use;
+    const short = need - use;
+    if (short === 0) break;
+    if (t === 0) return null;
+    need = short * ratio;
+  }
+  out[targetTier] += count;
+  return out;
+}
+
+export { solveGroup, consumeGroup, craftUp };

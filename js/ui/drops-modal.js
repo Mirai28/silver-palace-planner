@@ -84,6 +84,7 @@ function openDropsModal({ onClose } = {}) {
   const scrollEl = root.querySelector(".drops-scroll");
 
   function draw() {
+    if (!root.isConnected) return;
     const key = document.activeElement?.dataset?.k;
     const left = scrollEl.scrollLeft;
     tabsEl.innerHTML = tabs.map(([id, name]) => `<button class="chip ${id === tab ? "active" : ""}" data-tab="${esc(id)}">${esc(name)}</button>`).join("");
@@ -121,7 +122,7 @@ function openDropsModal({ onClose } = {}) {
     if (!input) return;
     const raw = input.value.trim();
     const n = raw === "" ? null : Number(raw);
-    if (n !== null && !(n >= 0)) {
+    if (n !== null && (!Number.isFinite(n) || n < 0)) {
       toast("Enter 0 or more");
       return draw();
     }

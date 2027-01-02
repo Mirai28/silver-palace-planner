@@ -70,7 +70,7 @@ Tiers are listed lowest → highest. Crafting only goes up.
   "resetHour": 5,                                           // default local hour the daily counters roll over, used until the player sets their own (state.trust.resetTime, Data tab)
   "excluded": ["detective"] }                               // characters that have no Trust
 ```
-Gift modes are fixed in code: `preferred-purple`, `preferred-gold`, `purple`, `gold`. `gifts.json` lists each companion's preferred gifts for display; the tracker does not infer the gift type from them, so the player picks the mode per character. Standard gifts are purple and premium gifts are gold. Dates are logged with the Date button on priority cards: a flat `dates.exp` Trust EXP each, `dates.total` a day shared by everyone (any companion, repeats allowed), no Antique Coins, and they are not part of the projections. Silvernia Ramble outings use a separate Action Point allowance and are not tracked.
+Gift modes are fixed in code: `preferred-purple`, `preferred-gold`. `gifts.json` lists each companion's preferred gifts for display; the tracker does not infer the gift type from them, so the player picks the mode per character. Standard gifts are purple and premium gifts are gold. Dates are logged with the Date button on priority cards: a flat `dates.exp` Trust EXP each, `dates.total` a day shared by everyone (any companion, repeats allowed), no Antique Coins, and they are not part of the projections. Silvernia Ramble outings use a separate Action Point allowance and are not tracked.
 
 The coin prices are derived from the guide's own figures (5 preferred purple = 10,000 coins; gold costs 5x purple). `resetHour` is an assumption copied from the other planner: confirm it in game.
 
@@ -93,6 +93,5 @@ Confirmed in game (covered by tests in `tests/planner.test.mjs`):
 
 Still to verify in game:
 - Stamina in `dungeons.json` is from the game; drop amounts are entered by the player, so farm estimates are only as good as what they entered.
-- The Crisis Level -> difficulty unlock rule (one difficulty per level, Case Review one behind) is as reported by a player; only difficulties I-V exist in the data, so the game's difficulty VI is not modelled.
 
 Left out on purpose: constellations and trait items are not part of the planner.

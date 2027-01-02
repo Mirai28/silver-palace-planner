@@ -12,7 +12,7 @@ Runs entirely in your browser. Your roster and inventory are saved locally, with
 - **Totals:** the Summary tab adds up what the whole roster needs, with 3:1 crafting counted. Entries can be excluded from the totals without removing them by right clicking their roster card.
 - **Farm estimates:** each dungeon card shows runs, stamina and time, for example `x25 | 750 stamina | 4 days`.
 - **Gear tracking:** tracks the epiphanies and implement sets you want piece by piece. Both show who still needs what.
-- **Gifts:** tracks each companion's Trust with a target level, gift type and a log of gifts given. It enforces the daily limits and shows the gifts, days and Antique Coins left to the target.
+- **Gifts:** tracks each companion's Trust, gift type and a log of gifts given. It enforces the daily limits and shows the gifts, days and Antique Coins left to max Trust.
 
 ### Notes on farm estimates
 

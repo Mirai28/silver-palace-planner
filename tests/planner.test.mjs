@@ -1,11 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { ROOT, loadGameData } from "./helpers.mjs";
-import { ascensionTemplate, compareItems, resolveCost, skillSteps } from "../js/core/data.js";
+import { loadGameData } from "./helpers.mjs";
+import { ascensionTemplate, compareItems, getEntity, resolveCost, skillSteps } from "../js/core/data.js";
 import { bucketsFor, daysToFinish } from "../js/core/farm.js";
-import { fulfil } from "../js/core/fulfillment.js";
 import { computeNeeds, defaultSettings, repairState, skillRange } from "../js/core/needs.js";
 
 const data = await loadGameData();
@@ -127,7 +124,8 @@ test("daysToFinish rounds up and needs a daily figure", () => {
 
 function savedEntry(skills, level = { from: "1", to: "1" }) {
   const owner = data.characters.get("morgane");
-  const settings = { ...defaultSettings("character", owner, data), level, skills };
+  const defaults = defaultSettings("character", owner, data);
+  const settings = { ...defaults, level, skills: { ...defaults.skills, ...skills } };
   return { id: 1, type: "character", ref: "morgane", settings };
 }
 
@@ -217,4 +215,44 @@ test("hasShortfall: true only when the inventory cannot cover the needs", async 
   const plenty = Object.fromEntries(Object.keys(needs).map((k) => [k, 1e9]));
   assert.equal(hasShortfall(fulfil(needs, plenty, data)), false);
   assert.equal(hasShortfall(fulfil({}, {}, data)), false);
+});
+
+test("migrate and repairState harden malformed imported saves and reject unknown entity types", async () => {
+  const { migrate } = await import("../js/core/state.js");
+  assert.equal(getEntity(data, "character", "morgane")?.id, "morgane");
+  assert.equal(getEntity(data, "invalid", "morgane"), undefined);
+  assert.equal(getEntity(data, "invalid", "the-resurrection-mystery"), undefined);
+
+  const raw = {
+    roster: [
+      null,
+      { id: "bad", type: "character", ref: "morgane" },
+      { id: 1, type: "character", ref: "morgane", settings: { level: null, skills: null, nodes: [99, 1, 2] } },
+      { id: 1, type: "motive", ref: "the-resurrection-mystery" },
+      { id: 5, type: "evil", ref: "morgane" },
+    ],
+    inventory: [1, 2, 3],
+    collapsed: ["roster", 42],
+  };
+  const m = migrate(raw);
+  assert.deepEqual(m.inventory, {});
+  assert.deepEqual(m.collapsed, ["roster"]);
+  const ids = m.roster.map((e) => e.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.every((id) => Number.isSafeInteger(id) && id >= 1));
+
+  const m2 = migrate({
+    roster: [{ id: 1, type: "character", ref: "morgane", settings: { level: null, skills: null, nodes: [99, 1, 2] } }],
+    inventory: { ounce: 500, bad: -5, inf: Infinity, zero: 0, txt: "nope" },
+    dropDefaults: { categories: { "daily-routine": { ounce: 1000, bad: -1, inf: Infinity } }, dungeons: { bad: "x" } },
+  });
+  assert.deepEqual(m2.inventory, { ounce: 500 });
+  assert.deepEqual(m2.dropDefaults, { categories: { "daily-routine": { ounce: 1000 } }, dungeons: {} });
+
+  assert.equal(repairState(m, data), true);
+  assert.equal(m.roster.some((e) => e.type === "evil"), false);
+  const morgane = m.roster.find((e) => e.id === 1);
+  assert.deepEqual(morgane.settings.level, { from: "1", to: "1" });
+  assert.ok("skill" in morgane.settings.skills);
+  assert.deepEqual(morgane.settings.nodes.slice(0, 3), [0, 1, 2]);
 });

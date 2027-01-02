@@ -126,7 +126,9 @@ function compareItems(section, data) {
 }
 
 function getEntity(data, type, ref) {
-  return (type === "character" ? data.characters : data.motives).get(ref);
+  if (type === "character") return data.characters.get(ref);
+  if (type === "motive") return data.motives.get(ref);
+  return undefined;
 }
 
 /* ------------------------------------------------------------------ */

@@ -22,9 +22,8 @@ What it does
      element / farm materials swapped, and stores ONE template per rarity
      instead of 21 copies. Anything that does not fit the template is reported
      and written to that character's "costs" override.
-  4. Writes one small file per character and per motive.
+  4. Writes characters.json and motives.json.
 """
-import collections
 import json
 import os
 import re
@@ -65,10 +64,10 @@ def dump(path, obj):
 
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
 
-# Which Crisis Level rule each stamina dungeon follows (see data/rules/crisis.json).
-# Dungeons not listed here (Mental Breakthrough, Stairway to Truth, Practice Drill) are not gated.
+# Which category rule each stamina dungeon follows (see data/rules/categories.json).
+# Funds Gathering omits a category so its Ounce drops do not collide with exp dungeons.
 def dungeon_category(name):
-    if name in ("Combat Training", "Motive Analysis", "Funds Gathering"):
+    if name in ("Combat Training", "Motive Analysis"):
         return "daily-routine"
     if name.startswith("Experimentum "):
         return "potential-exploration"
@@ -334,7 +333,7 @@ def main():
             "nodes": [abstract_cost(n["cost"], o) for n in c["attribute_nodes"]],
         }
         for s in c["skills"]:
-            t["skills"][s["type"]] = [
+            t["skills"][slugify(s["type"])] = [
                 {"to": u["to_skill_level"], "needsAscension": u["requires_potential_break_level"],
                  "cost": abstract_cost(u["cost"], o)}
                 for u in s["upgrade_steps"]
@@ -349,15 +348,15 @@ def main():
         if r not in templates:
             templates[r] = t
         elif templates[r] != t:
-            deviants.append(c["name"])
+            deviants.append(c["id"])
     # skills of the four active types are identical -> collapse to "active"
     char_rules = {"ascension": {}, "skills": {}, "nodes": {}}
     for r, t in templates.items():
         char_rules["ascension"][r] = t["ascension"]
         char_rules["nodes"][r] = t["nodes"]
-        actives = [v for k, v in t["skills"].items() if k != "Passive Skill"]
+        actives = [v for k, v in t["skills"].items() if k != "passive-skill"]
         assert all(a == actives[0] for a in actives), "active skills differ"
-        char_rules["skills"][r] = {"active": actives[0], "passive": t["skills"]["Passive Skill"]}
+        char_rules["skills"][r] = {"active": actives[0], "passive": t["skills"]["passive-skill"]}
 
     # ---------------------------------------------------- motive templates by rarity
     def motive_template(w):
@@ -400,7 +399,7 @@ def main():
             "skills": [{"id": slugify(s["type"]), "name": s["name"], "type": s["type"]} for s in c["skills"]],
             "nodes": [{"stat": n["attribute_name"], "value": n["value"] / 100} for n in c["attribute_nodes"]],
         }
-        if c["name"] in deviants:
+        if c["id"] in deviants:
             rec["costs"] = char_template(c)  # explicit override, see docs/DATA.md
         characters.append(rec)
     dump(f"{out}/characters.json", characters)

@@ -22,7 +22,7 @@ function chip(group, value, label) {
   return `<button class="chip ${on ? "active" : ""}" data-action="filter" data-group="${group}" data-value="${value ?? ""}">${esc(label)}</button>`;
 }
 
-function renderBrowser(panel) {
+function renderBrowserResults(resultsEl) {
   const { data } = ctx;
   const q = nav.query.trim().toLowerCase();
   const f = nav.filters;
@@ -37,7 +37,16 @@ function renderBrowser(panel) {
     return `<div class="section-title">${title} (${cards.length})</div><div class="entity-grid">${cards.map((o) => card(type, o)).join("")}</div>`;
   };
 
-  panel.innerHTML = `
+  resultsEl.innerHTML =
+    section("Characters", "character", [...data.characters.values()]) +
+    section("Motives", "motive", [...data.motives.values()]);
+}
+
+function renderBrowser(panel) {
+  let resultsEl = panel.querySelector("#browser-results");
+  let input = panel.querySelector("#browser-search");
+  if (!resultsEl || !input) {
+    panel.innerHTML = `
   <div class="browser-controls">
     <input class="text-input" id="browser-search" placeholder="Search…" value="${esc(nav.query)}" style="width:200px">
     ${chip("type", "all", "All")}${chip("type", "character", "Characters")}${chip("type", "motive", "Motives")}
@@ -46,18 +55,22 @@ function renderBrowser(panel) {
     <span class="muted">|</span>
     ${chip("rarity", null, "Any ★")}${[5, 4, 3].map((n) => chip("rarity", n, `${n}★`)).join("")}
   </div>
-  ${section("Characters", "character", [...data.characters.values()])}
-  ${section("Motives", "motive", [...data.motives.values()])}`;
-
-  const input = panel.querySelector("#browser-search");
-  input.addEventListener("input", () => {
-    nav.query = input.value;
-    const pos = input.selectionStart;
-    renderBrowser(panel);
-    const again = panel.querySelector("#browser-search");
-    again.focus();
-    again.setSelectionRange(pos, pos);
-  });
+  <div id="browser-results"></div>`;
+    input = panel.querySelector("#browser-search");
+    resultsEl = panel.querySelector("#browser-results");
+    input.addEventListener("input", () => {
+      nav.query = input.value;
+      renderBrowserResults(resultsEl);
+    });
+  } else {
+    if (document.activeElement !== input && input.value !== nav.query) input.value = nav.query;
+    for (const btn of panel.querySelectorAll(".chip[data-group]")) {
+      const { group, value } = btn.dataset;
+      const parsed = value === "" ? null : group === "rarity" ? Number(value) : value;
+      btn.classList.toggle("active", nav.filters[group] === parsed);
+    }
+  }
+  renderBrowserResults(resultsEl);
 }
 
 export { renderBrowser };

@@ -1,23 +1,26 @@
 /**
- * Roster reordering. Pointer-based (not HTML5 drag & drop) so the card follows the cursor
- * and the other cards slide out of the way live. The real card stays in the grid as a
- * dimmed placeholder; a floating clone is what you hold. On release the order is saved.
+ * Shared pointer-based grid reordering. The card follows the cursor as a floating
+ * clone while the real card stays in the grid as a dimmed placeholder and the
+ * other cards slide out of the way live. On release the new order is committed.
  */
 const SLIDE = { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" };
-const cardsOf = (grid) => [...grid.querySelectorAll(".roster-card[data-id]")];
 const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 
-/** commit(ids): save the new order. cancel(): redraw the roster from saved state. */
-function wireRosterDrag(commit, cancel) {
-  let st = null; // the drag in progress
+function wireGridDrag({ cardSelector, ignoreSelector = "button", idAttr, ghostClass, draggingClass, commit, cancel }) {
+  const cardsOf = (grid) => [...grid.querySelectorAll(cardSelector)];
+  const readId = (el) => el.getAttribute(idAttr);
+  let st = null; // drag in progress
+  let settleAnim = null;
   let suppressClick = false;
+  let clickTimer = null;
 
   document.addEventListener("pointerdown", (ev) => {
-    if (ev.button !== 0 || st) return;
-    const card = ev.target.closest?.(".roster-card[data-id]");
-    if (!card || ev.target.closest("button")) return;
+    if (ev.button !== 0 || st || settleAnim) return;
+    const card = ev.target.closest?.(cardSelector);
+    if (!card || (ignoreSelector && ev.target.closest(ignoreSelector))) return;
     const r = card.getBoundingClientRect();
     st = {
+      pointerId: ev.pointerId,
       card,
       grid: card.parentElement,
       x0: ev.clientX,
@@ -35,17 +38,18 @@ function wireRosterDrag(commit, cancel) {
   function begin() {
     st.active = true;
     suppressClick = true;
-    st.startIds = cardsOf(st.grid).map((c) => c.dataset.id);
+    clearTimeout(clickTimer);
+    st.startIds = cardsOf(st.grid).map(readId);
     const ghost = st.card.cloneNode(true);
-    ghost.removeAttribute("data-id"); // keep it out of the card queries
-    ghost.classList.add("roster-ghost");
+    ghost.removeAttribute(idAttr); // keep it out of the card queries
+    ghost.classList.add(ghostClass);
     ghost.style.width = `${st.w}px`;
     ghost.style.height = `${st.h}px`;
     ghost.style.transformOrigin = `${st.offX}px ${st.offY}px`;
     document.body.appendChild(ghost);
     st.ghost = ghost;
     st.card.classList.add("drag-placeholder");
-    document.body.classList.add("roster-dragging");
+    document.body.classList.add(draggingClass);
   }
 
   function swapIfOver(x, y) {
@@ -70,7 +74,7 @@ function wireRosterDrag(commit, cancel) {
   }
 
   window.addEventListener("pointermove", (ev) => {
-    if (!st) return;
+    if (!st || ev.pointerId !== st.pointerId) return;
     if (!st.active) {
       if (Math.hypot(ev.clientX - st.x0, ev.clientY - st.y0) < 6) return;
       begin();
@@ -84,32 +88,45 @@ function wireRosterDrag(commit, cancel) {
   const cleanup = (s) => {
     s.ghost?.remove();
     s.card.classList.remove("drag-placeholder");
-    document.body.classList.remove("roster-dragging");
-    setTimeout(() => (suppressClick = false), 50);
+    document.body.classList.remove(draggingClass);
+    settleAnim = null;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => (suppressClick = false), 50);
   };
 
-  window.addEventListener("pointerup", () => {
-    if (!st) return;
+  window.addEventListener("pointerup", (ev) => {
+    if (!st || ev.pointerId !== st.pointerId) return;
     const s = st;
     st = null;
     if (!s.active) return; // it was a plain click
     s.card.getAnimations().forEach((a) => a.cancel());
     const t = s.card.getBoundingClientRect();
     // settle the floating card into its slot, then save
-    const settle = s.ghost.animate([{ transform: s.transform }, { transform: `translate(${t.left}px, ${t.top}px) scale(1) rotate(0deg)` }], {
+    const anim = s.ghost.animate([{ transform: s.transform }, { transform: `translate(${t.left}px, ${t.top}px) scale(1) rotate(0deg)` }], {
       duration: 170,
       easing: "ease-out",
       fill: "forwards",
     });
-    settle.onfinish = () => {
-      const ids = cardsOf(s.grid).map((c) => c.dataset.id);
+    settleAnim = { anim, session: s };
+    anim.onfinish = () => {
+      if (settleAnim?.anim !== anim) return;
+      const ids = cardsOf(s.grid).map(readId);
       const changed = ids.join() !== s.startIds.join();
       cleanup(s);
-      if (changed) commit(ids.map(Number));
+      if (changed) commit(ids);
     };
   });
 
-  const abort = () => {
+  const abort = (ev) => {
+    if (ev?.type === "pointercancel" && st && ev.pointerId !== st.pointerId) return;
+    if (settleAnim) {
+      const { anim, session } = settleAnim;
+      settleAnim = null;
+      anim.cancel();
+      cleanup(session);
+      cancel();
+      return;
+    }
     if (!st) return;
     const s = st;
     st = null;
@@ -118,9 +135,10 @@ function wireRosterDrag(commit, cancel) {
     cancel();
   };
   window.addEventListener("pointercancel", abort);
+  window.addEventListener("blur", abort);
   window.addEventListener("keydown", (ev) => ev.key === "Escape" && abort());
 
-  // a drag ends with a click on the card: swallow it so it doesn't open the editor
+  // a drag ends with a click on the card: swallow it so it doesn't trigger a click underneath
   document.addEventListener(
     "click",
     (ev) => {
@@ -132,4 +150,4 @@ function wireRosterDrag(commit, cancel) {
   );
 }
 
-export { wireRosterDrag };
+export { wireGridDrag };

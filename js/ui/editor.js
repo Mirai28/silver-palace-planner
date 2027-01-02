@@ -1,9 +1,10 @@
 /** Character / Motive tab, edit mode: set from -> to targets for one roster entry. */
-import { getEntity, skillSteps } from "../core/data.js";
+import { getEntity } from "../core/data.js";
 import { fulfil, hasShortfall } from "../core/fulfillment.js";
 import { checkpoints } from "../core/levels.js";
 import { computeNeeds, entryWarnings, skillRange } from "../core/needs.js";
 import { copyNumber, getEntryById } from "../core/state.js";
+import { renderBrowser } from "./browser.js";
 import { ctx, elementTag, entityImg, rangeRow, roleTag, stars } from "./components.js";
 import { esc } from "./dom.js";
 import { renderMaterialSections } from "./materials-view.js";
@@ -18,11 +19,12 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ value: a 
 function renderEditor(panel) {
   const { data, state } = ctx;
   const entry = getEntryById(nav.entryId);
-  if (!entry) {
+  const owner = entry ? getEntity(data, entry.type, entry.ref) : null;
+  if (!entry || !owner) {
     nav.entryId = null;
+    renderBrowser(panel);
     return;
   }
-  const owner = getEntity(data, entry.type, entry.ref);
   const s = entry.settings;
   const isChar = entry.type === "character";
 
@@ -59,7 +61,7 @@ function renderEditor(panel) {
       <button class="btn" data-action="back-to-browser">← All</button>
       ${isChar ? "" : `<button class="btn" data-action="duplicate-entry" title="Add another copy of this motive, levelled independently">＋ Add copy</button>`}
       ${hasPartialRange(entry) ? `<button class="btn btn-partial" data-action="partial" title="Record progress on part of the plan: spends only those materials and keeps your targets">Partial</button>` : ""}
-      <button class="btn btn-done" data-action="mark-done" ${short ? "disabled" : ""} title="${short ? "Not enough materials yet: add to your inventory first" : "Spend the materials and set current = target"}">✓ Mark done</button>
+      <button class="btn btn-done" data-action="mark-done" ${!hasNeeds || short ? "disabled" : ""} title="${!hasNeeds ? "No upgrades selected" : short ? "Not enough materials yet: add to your inventory first" : "Spend the materials and set current = target"}">✓ Mark done</button>
       <button class="btn btn-danger" data-action="remove-entry">✕ Remove</button>
     </div>
   </div>
@@ -85,7 +87,7 @@ function applyRangeChange(entry, kind, key, end, rawValue) {
   const isLevel = kind === "level";
   const cps = isLevel ? checkpoints(entry.type, data.progression).map((c) => c.id) : null;
   const val = isLevel ? rawValue : Number(rawValue);
-  const target = kind === "skill" ? s.skills[key] : s[kind];
+  const target = kind === "skill" ? (s.skills[key] ||= { from: val, to: val }) : (s[kind] ||= { from: val, to: val });
   target[end] = val;
   const before = (a, b) => (isLevel ? cps.indexOf(a) < cps.indexOf(b) : a < b);
   if (end === "from" && before(target.to, target.from)) target.to = target.from;

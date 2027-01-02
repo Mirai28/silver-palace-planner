@@ -80,14 +80,6 @@ select {
 .repo-link:hover {
   color: var(--accent);
 }
-.app-title {
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-right: 18px;
-  white-space: nowrap;
-}
 
 /* ---- panels ---- */
 #content {
@@ -227,7 +219,6 @@ select {
   font-size: 10px;
   transition: transform 0.15s;
 }
-.collapsed + .collapsible-arrow,
 .collapsible-group.collapsed .collapsible-arrow {
   transform: rotate(-90deg);
 }

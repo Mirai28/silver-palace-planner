@@ -26,7 +26,10 @@ function farmLine(bucket, rows) {
   if (!needed) return null;
   const farm = bestFarm(bucket, rows, data, state);
   // Done: keep the dungeon card (title, Claim) so it doesn't change shape, and swap the estimate for "Complete".
-  if (deficit === 0) return farm ? { dungeon: farm.where, where: farm.where, sub: "Complete", cls: " complete" } : { sub: "Complete", cls: " complete" };
+  if (deficit === 0) {
+    const where = farm?.where || candidateDungeon(bucket, data);
+    return where ? { dungeon: where, where, sub: "Complete", cls: " complete" } : { sub: "Complete", cls: " complete" };
+  }
   if (!farm) {
     // no amounts saved for any dungeon that drops this: offer Claim on the cheapest candidate
     const name = candidateDungeon(bucket, data);
@@ -81,7 +84,8 @@ function renderMaterialSections(needs, rows, { farm = false, idPrefix = "sec", w
         const faces = who ? whoNeeds(who, b) : "";
         // one item per bucket with no farm hint: the card already shows the item name, so skip the outer card (unless it has avatars to show)
         if (section.perItem && !f?.dungeon && !f?.note && !(section.showWho && faces)) return grid;
-        const head = f?.where ? esc(f.where) : section.perItem ? "" : esc(b.title); // dungeon name; group title only when there is none, and never the item name again
+        const dungeonName = f?.where || candidateDungeon(b, ctx.data);
+        const head = dungeonName ? esc(dungeonName) : section.perItem ? "" : esc(b.title); // dungeon name; group title only when there is none, and never the item name again
         // one Claim per dungeon: opens the run-rewards modal
         const claim = f?.dungeon
           ? `<button class="mat-claim" data-action="claim" data-where="${esc(f.dungeon)}" title="Log a run of ${esc(f.dungeon)}">Claim</button>`

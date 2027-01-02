@@ -20,7 +20,9 @@ function hasPartialRange(entry) {
   const list = checkpoints(entry.type, data.progression).map((c) => c.id);
   if (list.indexOf(String(s.level?.from)) < list.indexOf(String(s.level?.to))) return true;
   if (Object.values(s.skills || {}).some((r) => r.from < r.to)) return true;
-  return nodeStates(s.nodes, Array.isArray(s.nodes) ? s.nodes.length : 12).some((x) => x === NODE_PLANNED);
+  const owner = getEntity(data, entry.type, entry.ref);
+  const count = entry.type === "character" && owner ? nodeTemplate(owner, data).length : 0;
+  return count > 0 && nodeStates(s.nodes, count).some((x) => x === NODE_PLANNED);
 }
 
 function openPartialModal(entryId) {
@@ -118,28 +120,50 @@ function openPartialModal(entryId) {
   yes.addEventListener("click", () => {
     const needs = stepNeeds();
     if (!Object.keys(needs).length) return;
-    const beforeSettings = JSON.parse(JSON.stringify(s));
+    const prevLevelFrom = s.level.from;
+    const prevSkills = Object.fromEntries(Object.entries(s.skills || {}).map(([k, r]) => [k, r.from]));
+    const pickedNodes = [...partial.nodes];
     let beforeInv;
     let afterInv;
+    let saved = false;
     store.update((st) => {
+      const e = st.roster.find((x) => x.id === entry.id);
+      if (!e) return;
       beforeInv = { ...st.inventory };
       afterInv = consume(needs, st.inventory, data);
       st.inventory = afterInv;
-      const e = st.roster.find((x) => x.id === entry.id);
       e.settings = advanceSettings(e.settings, partial);
+      saved = true;
     });
     close();
+    if (!saved) return toast("Entry no longer in roster");
     toast("Partial progress saved", {
       actionLabel: "Undo",
       onAction() {
-        // give back exactly what was spent and restore the plan; edits made since stay
+        // give back exactly what was spent and roll back only what this step advanced; target edits made since stay
         store.update((st) => {
           for (const slug of new Set([...Object.keys(beforeInv), ...Object.keys(afterInv)])) {
             const spent = (Number(beforeInv[slug]) || 0) - (Number(afterInv[slug]) || 0);
             if (spent) st.inventory[slug] = Math.max(0, (Number(st.inventory[slug]) || 0) + spent);
           }
           const e = st.roster.find((x) => x.id === entry.id);
-          if (e) e.settings = beforeSettings;
+          if (!e?.settings) return;
+          if (e.settings.level && partial.level !== prevLevelFrom) {
+            e.settings.level.from = prevLevelFrom;
+          }
+          for (const [k, r] of Object.entries(e.settings.skills || {})) {
+            if (partial.skills?.[k] !== undefined && partial.skills[k] !== prevSkills[k]) {
+              r.from = prevSkills[k];
+            }
+          }
+          if (e.settings.nodes && pickedNodes.length) {
+            const count = Array.isArray(e.settings.nodes) ? e.settings.nodes.length : nodeCount;
+            const states = nodeStates(e.settings.nodes, count);
+            for (const idx of pickedNodes) {
+              if (states[idx] === NODE_DONE) states[idx] = NODE_PLANNED;
+            }
+            e.settings.nodes = states;
+          }
         });
         toast("Partial undone");
       },

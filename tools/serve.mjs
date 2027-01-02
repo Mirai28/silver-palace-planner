@@ -30,6 +30,7 @@ createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
     if (pathname.endsWith("/")) pathname += "index.html";
+    if (pathname.split("/").some((seg) => seg.startsWith("."))) throw Object.assign(new Error("forbidden"), { code: "EACCES" });
     const file = path.join(ROOT, pathname);
     if (!file.startsWith(ROOT + path.sep)) throw Object.assign(new Error("forbidden"), { code: "EACCES" });
     const body = await readFile(file);
@@ -39,4 +40,4 @@ createServer(async (req, res) => {
     res.writeHead(e.code === "EACCES" ? 403 : 404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end(e.code === "EACCES" ? "Forbidden" : "Not found");
   }
-}).listen(PORT, () => console.log(`Planner running at http://localhost:${PORT}  (Ctrl+C to stop)`));
+}).listen(PORT, "127.0.0.1", () => console.log(`Planner running at http://localhost:${PORT}  (Ctrl+C to stop)`));

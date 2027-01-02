@@ -58,17 +58,17 @@ test("trust: level and progress from total EXP", () => {
 
 /* ---------- gifts ---------- */
 
-test("trust: gift EXP is flat, and preferred doubles it", () => {
-  assert.equal(giftInfo(rules, "purple").exp, 100);
+test("trust: gift EXP is flat, preferred only, and non-preferred modes are rejected", () => {
   assert.equal(giftInfo(rules, "preferred-purple").exp, 200);
-  assert.equal(giftInfo(rules, "gold").exp, 200);
   assert.equal(giftInfo(rules, "preferred-gold").exp, 400);
+  assert.throws(() => giftInfo(rules, "purple"));
+  assert.throws(() => giftInfo(rules, "gold"));
   assert.throws(() => giftInfo(rules, "rainbow"));
 });
 
 test("trust: gifts to reach Lv 10 and their Antique Coins match the guide", () => {
   const t = setup();
-  const expected = { purple: [136, 272000], "preferred-purple": [68, 136000], gold: [68, 680000], "preferred-gold": [34, 340000] };
+  const expected = { "preferred-purple": [68, 136000], "preferred-gold": [34, 340000] };
   for (const [mode, [gifts, cost]] of Object.entries(expected)) {
     t.chars[ids[0]].mode = mode;
     const p = projectCharacter(t, rules, ids[0]);
@@ -250,6 +250,16 @@ test("trust: quick gift serves priority characters in order, within the limits",
   for (const id of ids.slice(0, 5)) togglePriority(t, rules, id); // 4th is full at 12, so the 5th starts at 1 and the 4th drops to 2: [3, 3, 3, 2, 1]
   assert.equal(quickGift(t, rules, NOON), 12);
   assert.deepEqual(ids.slice(0, 5).map((id) => t.chars[id].given), [3, 3, 3, 2, 1]);
+  assert.equal(quickGift(t, rules, NOON), 0);
+});
+
+test("trust: quick gift respects gifts already given today and never exceeds perDay", () => {
+  const t = setup();
+  togglePriority(t, rules, ids[0]);
+  stepPerDay(t, rules, ids[0], -2); // perDay = 1
+  assert.equal(quickGift(t, rules, NOON), 1);
+  assert.equal(quickGift(t, rules, NOON), 0);
+  assert.equal(t.chars[ids[0]].given, 1);
 });
 
 test("trust: priority list can be reordered", () => {
@@ -290,18 +300,26 @@ test("trust: the Detective has no Trust, everyone else does", () => {
   assert.equal(ids.length, data.characters.size - 1);
 });
 
-test("trust: normalising repairs bad saved data", () => {
+test("trust: normalising repairs bad saved data, migrates legacy modes, and caps priority slots", () => {
   const t = {
-    chars: { [ids[0]]: { exp: -5, target: 99, mode: "nonsense", given: 50, date: "x" }, ghost: { exp: 1 } },
-    priority: [{ id: "ghost" }, { id: ids[0], perDay: 9 }, { id: ids[0], perDay: 1 }],
+    chars: {
+      [ids[0]]: { exp: -5, target: 99, mode: "nonsense", given: 50, date: "x" },
+      [ids[1]]: { exp: 0, target: 10, mode: "purple", given: 0, date: "x" },
+      [ids[2]]: { exp: 0, target: 10, mode: "gold", given: 0, date: "x" },
+      ghost: { exp: 1 },
+    },
+    priority: [{ id: "ghost" }, { id: ids[0], perDay: 9 }, { id: ids[0], perDay: 1 }, ...ids.slice(1, 6).map((id) => ({ id, perDay: 3 }))],
     log: [{ id: "ghost", exp: 1 }],
     totalGiven: 99,
   };
   normalizeTrust(t, rules, ids, NOON);
   const c = t.chars[ids[0]];
   assert.deepEqual([c.exp, c.target, c.mode, c.given], [0, 10, "preferred-purple", 0]);
+  assert.equal(t.chars[ids[1]].mode, "preferred-purple");
+  assert.equal(t.chars[ids[2]].mode, "preferred-gold");
   assert.equal(t.chars.ghost, undefined);
-  assert.deepEqual(t.priority, [{ id: ids[0], perDay: 3 }]);
+  assert.equal(t.priority.reduce((n, p) => n + p.perDay, 0), rules.limits.total);
+  assert.ok(t.priority.every((p) => p.perDay >= 1 && p.perDay <= rules.limits.perCharacter));
   assert.equal(t.log.length, 0);
   assert.ok(t.totalGiven <= rules.limits.total);
 });

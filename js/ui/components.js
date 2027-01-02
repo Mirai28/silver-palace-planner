@@ -34,7 +34,7 @@ function entityImg(type, owner) {
 
 /** Small character / motive avatar for the "who needs this" strips. Clicking it opens that roster entry in the editor (open-entry, see main.js). */
 function faceChip(type, owner, entryId) {
-  return `<span class="domain-card-face" data-action="open-entry" data-id="${entryId}" title="${esc(owner.name)}">${entityImg(type, owner)}</span>`;
+  return `<span class="domain-card-face" data-action="open-entry" data-id="${esc(entryId)}" title="${esc(owner.name)}">${entityImg(type, owner)}</span>`;
 }
 
 /** The row of avatars above a card or tile ("" when there are none). */

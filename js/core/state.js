@@ -3,7 +3,7 @@
  * Stored in localStorage; can be exported / imported as JSON from the Data tab.
  *
  * state = {
- *   version: 2,
+ *   version: 6,
  *   roster:    [{ id, type: "character"|"motive", ref, settings, disabled?, epiphany?: { id, done }, implement?: { id, done: { [slotId]: boolean } } }],
  *   inventory: { [itemSlug]: number },
  *   dropDefaults: { categories, dungeons }   // per-run drop amounts the player entered, see core/drops.js
@@ -44,16 +44,51 @@ function adopt(raw) {
 
 /** Bring older saved data up to the current shape. */
 function migrate(raw) {
-  const s = { ...fresh(), ...raw };
-  if (!Array.isArray(s.roster)) s.roster = [];
-  if (!s.inventory || typeof s.inventory !== "object") s.inventory = {};
-  if (!Array.isArray(s.collapsed)) s.collapsed = [];
-  if (!s.saved || typeof s.saved !== "object" || Array.isArray(s.saved)) s.saved = {};
-  delete s.crisisLevel;
   const isMap = (o) => o && typeof o === "object" && !Array.isArray(o);
-  s.dropDefaults = { categories: isMap(s.dropDefaults?.categories) ? s.dropDefaults.categories : {}, dungeons: isMap(s.dropDefaults?.dungeons) ? s.dropDefaults.dungeons : {} };
-  if (!s.trust || typeof s.trust !== "object" || Array.isArray(s.trust)) s.trust = freshTrust();
-  s.nextId = Math.max(Number(s.nextId) || 1, ...s.roster.map((e) => (Number(e.id) || 0) + 1));
+  const sanitizeNumMap = (obj) => {
+    const out = {};
+    if (!isMap(obj)) return out;
+    for (const [k, v] of Object.entries(obj)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) out[k] = n;
+    }
+    return out;
+  };
+  const s = { ...fresh(), ...(isMap(raw) ? raw : {}) };
+  s.roster = Array.isArray(s.roster) ? s.roster.filter(isMap) : [];
+  const inv = {};
+  if (isMap(s.inventory)) {
+    for (const [k, v] of Object.entries(s.inventory)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n > 0) inv[k] = Math.floor(n);
+    }
+  }
+  s.inventory = inv;
+  s.collapsed = Array.isArray(s.collapsed) ? s.collapsed.filter((x) => typeof x === "string") : [];
+  s.saved = isMap(s.saved) ? s.saved : {};
+  delete s.crisisLevel;
+  const sanitizeDropMap = (obj) => {
+    const out = {};
+    if (!isMap(obj)) return out;
+    for (const [k, v] of Object.entries(obj)) if (isMap(v)) out[k] = sanitizeNumMap(v);
+    return out;
+  };
+  s.dropDefaults = {
+    categories: sanitizeDropMap(s.dropDefaults?.categories),
+    dungeons: sanitizeDropMap(s.dropDefaults?.dungeons),
+  };
+  if (!isMap(s.trust)) s.trust = freshTrust();
+  // Coerce roster entry ids to unique positive safe integers.
+  const seenIds = new Set();
+  const validNext = Number.isSafeInteger(Number(s.nextId)) && Number(s.nextId) >= 1 ? Number(s.nextId) : 1;
+  let nextFree = Math.max(validNext, ...s.roster.map((e) => (Number.isSafeInteger(Number(e.id)) && Number(e.id) >= 1 ? Number(e.id) + 1 : 1)));
+  s.roster = s.roster.map((e) => {
+    const rawId = Number(e.id);
+    const id = Number.isSafeInteger(rawId) && rawId >= 1 && !seenIds.has(rawId) ? rawId : nextFree++;
+    seenIds.add(id);
+    return { ...e, id };
+  });
+  s.nextId = Math.max(nextFree, ...s.roster.map((e) => e.id + 1));
   s.version = STATE_VERSION;
   return s;
 }

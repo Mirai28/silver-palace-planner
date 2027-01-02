@@ -13,8 +13,8 @@
  * of the projections.
  */
 
-/** Gift choices, in the order the UI lists them. `preferred-` doubles the EXP of that rarity. */
-const GIFT_MODES = ["preferred-purple", "preferred-gold", "purple", "gold"];
+/** Gift choices, in the order the UI lists them. All gifts are preferred (doubled EXP). */
+const GIFT_MODES = ["preferred-purple", "preferred-gold"];
 
 function freshTrust() {
   return { chars: {}, priority: [], log: [], totalGiven: 0, totalDates: 0, totalDate: null };
@@ -70,15 +70,15 @@ function levelProgress(rules, exp) {
 
 /** Resolve a gift mode id to { id, preferred, rarity, exp, cost, name } for these rules. */
 function giftInfo(rules, modeId) {
-  const preferred = modeId.startsWith("preferred-");
-  const gift = rules.gifts[preferred ? modeId.slice(10) : modeId];
+  if (!GIFT_MODES.includes(modeId)) throw new Error(`Unknown gift mode "${modeId}"`);
+  const gift = rules.gifts[modeId.slice(10)];
   if (!gift) throw new Error(`Unknown gift mode "${modeId}"`);
   return {
     id: modeId,
-    preferred,
+    preferred: true,
     rarity: gift.rarity,
     name: gift.name,
-    exp: gift.exp * (preferred ? rules.preferredMultiplier : 1),
+    exp: gift.exp * rules.preferredMultiplier,
     cost: gift.cost,
   };
 }
@@ -199,6 +199,8 @@ function normalizeTrust(trust, rules, ids, now = Date.now()) {
     const c = (trust.chars[id] ||= {});
     c.exp = clampInt(c.exp, 0, Number.MAX_SAFE_INTEGER, 0);
     c.target = clampInt(c.target, 2, rules.maxLevel, rules.maxLevel);
+    if (c.mode === "purple") c.mode = "preferred-purple";
+    else if (c.mode === "gold") c.mode = "preferred-gold";
     if (!GIFT_MODES.includes(c.mode)) c.mode = rules.defaultMode;
     if (c.date !== day) {
       c.given = 0;
@@ -208,8 +210,19 @@ function normalizeTrust(trust, rules, ids, now = Date.now()) {
   }
 
   const seen = new Set();
-  trust.priority = trust.priority.filter((p) => p && known.has(p.id) && !seen.has(p.id) && seen.add(p.id));
+  trust.priority = trust.priority.filter((p) => p && known.has(p.id) && !seen.has(p.id) && seen.add(p.id)).slice(0, rules.limits.total);
   for (const p of trust.priority) p.perDay = clampInt(p.perDay, 1, perCharacter, perCharacter);
+  while (usedSlots(trust) > rules.limits.total) {
+    let trimmed = false;
+    for (let k = trust.priority.length - 1; k >= 0; k--) {
+      if (trust.priority[k].perDay > 1) {
+        trust.priority[k].perDay -= 1;
+        trimmed = true;
+        break;
+      }
+    }
+    if (!trimmed) break;
+  }
   trust.log = trust.log.filter((e) => e && known.has(e.id));
 
   return JSON.stringify(trust) !== before;
@@ -279,11 +292,15 @@ function undoGift(trust) {
   return last;
 }
 
-/** Give every priority character their daily gifts (in priority order). Returns how many were given. */
+/** Give every priority character their remaining daily gifts (in priority order). Returns how many were given. */
 function quickGift(trust, rules, now = Date.now()) {
+  normalizeTrust(trust, rules, Object.keys(trust.chars), now);
   let n = 0;
   for (const p of [...trust.priority]) {
-    for (let i = 0; i < p.perDay; i++) {
+    const c = trust.chars[p.id];
+    if (!c) continue;
+    const want = Math.max(0, p.perDay - c.given);
+    for (let i = 0; i < want; i++) {
       if (!giveGift(trust, rules, p.id, now)) break;
       n++;
     }

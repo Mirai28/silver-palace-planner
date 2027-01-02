@@ -8,6 +8,7 @@ import * as store from "./core/state.js";
 import { fetchReader, getEntity, loadData, nodeTemplate } from "./core/data.js";
 import { consume, fulfil, hasShortfall } from "./core/fulfillment.js";
 import { completeSettings, computeNeeds, defaultSettings, nodeStates, repairState, restoreEntry, savedEntry } from "./core/needs.js";
+import { craftUp } from "./core/tiers.js";
 import { renderBrowser } from "./ui/browser.js";
 import { openClaimModal } from "./ui/claim.js";
 import { ctx, imgFailed, imgLoaded } from "./ui/components.js";
@@ -19,7 +20,7 @@ import { epiphanyActions, wireEpiphany } from "./ui/epiphanies.js";
 import { implementActions } from "./ui/implements.js";
 import { renderInventory } from "./ui/inventory.js";
 import { goTo, nav, onSwitch } from "./ui/nav.js";
-import { wireRosterDrag } from "./ui/roster-drag.js";
+import { wireGridDrag } from "./ui/drag-grid.js";
 import { renderSummary } from "./ui/summary.js";
 import { renderTrust, trustActions, wireTrust } from "./ui/trust.js";
 
@@ -148,11 +149,21 @@ const actions = {
     const slug = el.dataset.item;
     const n = Number(el.dataset.n);
     const g = ctx.data.itemGroup[slug];
+    if (!g || g.tier < 1 || !Number.isInteger(n) || n <= 0) return;
     const group = ctx.data.groups[g.group];
-    const lower = group.tiers[g.tier - 1];
+    const have = group.tiers.map((s) => Math.max(0, Math.floor(Number(ctx.state.inventory[s]) || 0)));
+    if (!craftUp(have, g.tier, n, group.craftRatio)) return toast("Not enough lower-tier materials to craft");
     store.update((s) => {
-      s.inventory[lower] = Math.max(0, (Number(s.inventory[lower]) || 0) - n * group.craftRatio);
-      s.inventory[slug] = (Number(s.inventory[slug]) || 0) + n;
+      const next = craftUp(
+        group.tiers.map((t) => Math.max(0, Math.floor(Number(s.inventory[t]) || 0))),
+        g.tier,
+        n,
+        group.craftRatio,
+      );
+      if (!next) return;
+      group.tiers.forEach((t, idx) => {
+        s.inventory[t] = next[idx];
+      });
     });
   },
   "cycle-node"(el) {
@@ -168,22 +179,29 @@ const actions = {
   async "mark-done"() {
     const entry = store.getEntryById(nav.entryId);
     if (!entry) return;
-    if (hasShortfall(fulfil(computeNeeds(entry, ctx.data), ctx.state.inventory, ctx.data))) return toast("Not enough materials to mark this done");
+    const initialNeeds = computeNeeds(entry, ctx.data);
+    if (!Object.keys(initialNeeds).length) return toast("No upgrades selected");
+    if (hasShortfall(fulfil(initialNeeds, ctx.state.inventory, ctx.data))) return toast("Not enough materials to mark this done");
     const ok = await confirmDialog(
       "Mark as done?",
       "This spends the required materials from your inventory (crafting where needed) and sets each current level to its target.",
       { confirmLabel: "Mark done" },
     );
     if (!ok) return;
-    const needs = computeNeeds(entry, ctx.data);
+    const latest = store.getEntryById(entry.id);
+    if (!latest) return;
+    const needs = computeNeeds(latest, ctx.data);
+    if (!Object.keys(needs).length) return toast("No upgrades selected");
+    if (hasShortfall(fulfil(needs, ctx.state.inventory, ctx.data))) return toast("Not enough materials to mark this done");
     store.update((s) => {
-      s.inventory = consume(needs, s.inventory, ctx.data);
       const e = s.roster.find((x) => x.id === entry.id);
+      if (!e) return;
+      s.inventory = consume(needs, s.inventory, ctx.data);
       e.settings = completeSettings(e.settings);
     });
     toast("Marked done");
     // a finished entry can leave the roster right away
-    const remove = await confirmDialog("Remove from roster?", removeNote(entry.type, false), { confirmLabel: "Remove", cancelLabel: "Keep", danger: true });
+    const remove = await confirmDialog("Remove from roster?", removeNote(latest.type, false), { confirmLabel: "Remove", cancelLabel: "Keep", danger: true });
     if (remove) removeFromRoster(entry.id);
   },
   async "remove-entry"() {
@@ -223,7 +241,8 @@ function wireEvents() {
   document.addEventListener("change", (ev) => {
     const t = ev.target;
     if (t.matches(".mat-card-input[data-item]")) {
-      const v = Math.max(0, Math.floor(Number(t.value) || 0));
+      const raw = Number(t.value);
+      const v = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
       store.update((s) => {
         s.inventory[t.dataset.item] = v;
       });
@@ -254,15 +273,22 @@ function wireEvents() {
   );
   document.addEventListener("load", (ev) => ev.target.tagName === "IMG" && imgLoaded.add(ev.target.getAttribute("src")), true);
 
-  // drag to reorder roster (see ui/roster-drag.js)
-  wireRosterDrag(
-    (ids) =>
+  // drag to reorder roster (see ui/drag-grid.js)
+  wireGridDrag({
+    cardSelector: ".roster-card[data-id]",
+    ignoreSelector: "button",
+    idAttr: "data-id",
+    ghostClass: "roster-ghost",
+    draggingClass: "roster-dragging",
+    commit: (ids) => {
+      const nums = ids.map(Number);
       store.update((s) => {
         const byId = new Map(s.roster.map((e) => [e.id, e]));
-        s.roster = [...ids.map((id) => byId.get(id)).filter(Boolean), ...s.roster.filter((e) => !ids.includes(e.id))];
-      }),
-    renderActive,
-  );
+        s.roster = [...nums.map((id) => byId.get(id)).filter(Boolean), ...s.roster.filter((e) => !nums.includes(e.id))];
+      });
+    },
+    cancel: renderActive,
+  });
 }
 
 async function boot() {
